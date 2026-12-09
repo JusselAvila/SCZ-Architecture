@@ -1,0 +1,301 @@
+WEBVTT
+
+1
+00:00:04.880 --> 00:00:06.200 line:88%
+Bien,
+
+2
+00:00:06.220 --> 00:00:10.560 line:88%
+soy Jussel, y hoy voy a contar cómo es posible que tres personas
+
+3
+00:00:10.580 --> 00:00:13.420 line:88%
+o más trabajen en el mismo proyecto sin pisarse.
+
+4
+00:00:13.920 --> 00:00:16.840 line:88%
+Se hace con dos herramientas que se complementan: Kanban, que
+
+5
+00:00:16.860 --> 00:00:19.730 line:88%
+organiza el trabajo, y Gitflow, que organiza el código.
+
+6
+00:00:19.900 --> 00:00:21.500 line:88%
+Empecemos por Kanban.
+
+7
+00:00:21.520 --> 00:00:24.520 line:88%
+Es un método visual que nació en las fábricas de Toyota.
+
+8
+00:00:24.540 --> 00:00:28.160 line:88%
+La idea es simple: un tablero con columnas que muestran en qué etapa está cada
+
+9
+00:00:28.180 --> 00:00:32.380 line:88%
+tarea. Aquí tenemos Por hacer, En proceso y Hecho, y cada tarjeta es una
+
+10
+00:00:32.400 --> 00:00:33.200 line:88%
+tarea.
+
+11
+00:00:33.220 --> 00:00:37.320 line:88%
+Lo primero que hay que entender es el límite WIP, Work
+
+12
+00:00:37.340 --> 00:00:40.740 line:88%
+In Progress, que significa trabajo en curso: es el máximo de tareas que se pueden
+
+13
+00:00:40.760 --> 00:00:42.860 line:88%
+hacer a la vez. Aquí el límite es 3.
+
+14
+00:00:43.380 --> 00:00:48.020 line:88%
+Vamos a probarlo: vamos a pasar tres tarjetas a
+
+15
+00:00:48.040 --> 00:00:49.460 line:88%
+En proceso.
+
+16
+00:00:49.480 --> 00:00:51.620 line:88%
+Ya tengo tres tareas en marcha.
+
+17
+00:00:51.640 --> 00:00:55.840 line:88%
+Fíjense que el contador ya está en su límite.
+
+18
+00:00:55.860 --> 00:00:58.160 line:88%
+Si ahora intento pasar otra, no me deja.
+
+19
+00:00:58.640 --> 00:01:02.080 line:88%
+Hago clic en una cuarta, y al hacer clic en la cuarta
+
+20
+00:01:02.100 --> 00:01:06.500 line:88%
+la columna se pone en rojo, como podemos ver; el mensaje dice:
+
+21
+00:01:06.520 --> 00:01:08.740 line:88%
+antes de empezar algo nuevo, termina algo.
+
+22
+00:01:09.180 --> 00:01:12.480 line:88%
+Uno puede creer que esto es una restricción, pero en realidad
+
+23
+00:01:12.500 --> 00:01:16.860 line:88%
+es una ventaja: si haces muchas cosas a la vez, muchas veces ninguna
+
+24
+00:01:16.880 --> 00:01:21.160 line:88%
+avanza. Si el equipo se llena de tareas a medias, el límite WIP obliga
+
+25
+00:01:21.180 --> 00:01:23.020 line:88%
+a terminar antes de empezar.
+
+26
+00:01:23.560 --> 00:01:27.980 line:88%
+Lo segundo es el lead time: los días que pasan desde que alguien pide una
+
+27
+00:01:28.000 --> 00:01:29.650 line:88%
+tarea hasta que se entrega.
+
+28
+00:01:29.680 --> 00:01:32.140 line:88%
+Podemos pasar una de En proceso a Hecho.
+
+29
+00:01:32.800 --> 00:01:36.660 line:88%
+Aquí terminé una tarea y se ve su lead time en la tarjeta.
+
+30
+00:01:37.080 --> 00:01:40.720 line:88%
+Arriba aparece el promedio de todas las tareas terminadas; si el promedio
+
+31
+00:01:40.740 --> 00:01:42.820 line:88%
+baja, el equipo entrega más rápido.
+
+32
+00:01:42.840 --> 00:01:44.580 line:88%
+Por eso es la métrica más importante,
+
+33
+00:01:44.600 --> 00:01:48.680 line:88%
+la métrica más importante de Kanban.
+
+34
+00:01:48.700 --> 00:01:50.640 line:88%
+La tercera idea es el flujo continuo.
+
+35
+00:01:50.660 --> 00:01:53.090 line:88%
+En Kanban no hay sprints cerrados:
+
+36
+00:01:53.140 --> 00:01:55.490 line:88%
+cuando queda un hueco, se toma la siguiente tarea.
+
+37
+00:01:55.700 --> 00:02:01.120 line:88%
+Aquí podemos agregar una nueva tarea, y se empieza cuando hay
+
+38
+00:02:01.140 --> 00:02:04.680 line:88%
+capacidad. El trabajo fluye sin sobrecargar a nadie.
+
+39
+00:02:05.420 --> 00:02:06.720 line:88%
+Ya con esto claro,
+
+40
+00:02:06.740 --> 00:02:08.240 line:88%
+vamos a Gitflow.
+
+41
+00:02:09.500 --> 00:02:14.000 line:88%
+Gitflow es una forma de usar ramas en Git.
+
+42
+00:02:14.020 --> 00:02:15.340 line:88%
+Tiene tres tipos de ramas.
+
+43
+00:02:15.360 --> 00:02:18.950 line:88%
+La rama main es la versión estable, la que se entrega al cliente.
+
+44
+00:02:18.980 --> 00:02:22.360 line:88%
+La rama develop es donde se integra el trabajo de todos.
+
+45
+00:02:22.780 --> 00:02:24.640 line:88%
+Y cada tarea tiene su propia rama feature.
+
+46
+00:02:24.660 --> 00:02:27.570 line:88%
+Nadie trabaja directo en la rama main.
+
+47
+00:02:27.720 --> 00:02:29.220 line:88%
+Aquí le damos a «Siguiente».
+
+48
+00:02:33.460 --> 00:02:37.540 line:88%
+Primero creo mi rama feature desde develop.
+
+49
+00:02:37.560 --> 00:02:40.100 line:88%
+Así mi trabajo queda aislado y no piso a nadie.
+
+50
+00:02:41.940 --> 00:02:44.380 line:88%
+Ahora hago los commits, y acá importa algo:
+
+51
+00:02:44.400 --> 00:02:47.190 line:88%
+los commits semánticos. Cada mensaje empieza con un tipo.
+
+52
+00:02:47.220 --> 00:02:51.400 line:88%
+Puede ser feat, de feature, que es una funcionalidad; fix, que es una
+
+53
+00:02:51.420 --> 00:02:53.700 line:88%
+corrección; y docs, que es documentación.
+
+54
+00:02:54.380 --> 00:02:56.640 line:88%
+Aquí tenemos commits semánticos:
+
+55
+00:02:57.800 --> 00:02:59.720 line:88%
+fix, docs, etc.
+
+56
+00:03:00.520 --> 00:03:04.780 line:88%
+Con solo mirar esto, uno ya puede saber qué cambio
+
+57
+00:03:04.800 --> 00:03:06.120 line:88%
+se hizo.
+
+58
+00:03:06.140 --> 00:03:11.000 line:88%
+Ahora le doy a «Siguiente», y cuando termino no hago el merge
+
+59
+00:03:11.020 --> 00:03:13.040 line:88%
+directo: abro un pull request.
+
+60
+00:03:13.060 --> 00:03:15.900 line:88%
+Le pido al equipo que revise mi cambio antes de integrarlo.
+
+61
+00:03:15.920 --> 00:03:19.400 line:88%
+Le doy a «Siguiente». Esto es el code review:
+
+62
+00:03:19.420 --> 00:03:23.600 line:88%
+otra persona lee mi código, comenta, pide ajustes y, si está bien, lo
+
+63
+00:03:23.620 --> 00:03:27.380 line:88%
+aprueba. Así se detectan errores antes de que lleguen a la rama de todos.
+
+64
+00:03:28.200 --> 00:03:29.900 line:88%
+Aquí le doy a «Siguiente».
+
+65
+00:03:30.500 --> 00:03:34.260 line:88%
+Con la aprobación, hago el merge a develop y mi rama se cierra.
+
+66
+00:03:36.180 --> 00:03:40.100 line:88%
+Y cuando develop está estable, pasa a main con una etiqueta de
+
+67
+00:03:40.120 --> 00:03:43.030 line:88%
+versión. Main siempre queda lista para entregar.
+
+68
+00:03:43.100 --> 00:03:45.740 line:88%
+Para cerrar: las dos herramientas se conectan.
+
+69
+00:03:45.760 --> 00:03:49.440 line:88%
+Una tarjeta de Kanban corresponde a una rama feature.
+
+70
+00:03:50.820 --> 00:03:55.900 line:88%
+Cuando abro el pull request, la tarjeta pasa a
+
+71
+00:03:55.920 --> 00:04:01.220 line:88%
+Revisión. Y cuando se aprueba y se hace el
+
+72
+00:04:01.240 --> 00:04:04.650 line:88%
+merge, pasa a Hecho. El tablero muestra qué se está haciendo,
+
+73
+00:04:04.740 --> 00:04:07.140 line:88%
+y las ramas muestran cómo se integra el código.
+
+74
+00:04:07.560 --> 00:04:10.820 line:88%
+En el próximo video vamos a verlo en la práctica con nuestro repositorio
+
+75
+00:04:10.840 --> 00:04:12.420 line:88%
+real. Gracias por ver este video.

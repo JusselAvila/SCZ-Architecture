@@ -1,0 +1,141 @@
+WEBVTT
+
+1
+00:00:00.540 --> 00:00:03.700 line:88%
+Hola, soy Jussel, y hoy voy a explicar cuáles fueron las metodologías que
+
+2
+00:00:03.720 --> 00:00:06.940 line:88%
+utilizamos para trabajar en equipo: Kanban y Gitflow.
+
+3
+00:00:07.500 --> 00:00:11.120 line:88%
+Este es el Kanban, un tablero visual con columnas que muestran el estado del
+
+4
+00:00:11.140 --> 00:00:15.480 line:88%
+trabajo. En este caso tenemos Backlog, Ready, In Progress, Review y Done.
+
+5
+00:00:15.980 --> 00:00:19.220 line:88%
+Cada tarea es una tarjeta y se mueve de izquierda a derecha.
+
+6
+00:00:19.240 --> 00:00:23.180 line:88%
+Por ejemplo, podemos tomar tres tarjetas y
+
+7
+00:00:23.200 --> 00:00:25.240 line:88%
+moverlas directamente a In Progress.
+
+8
+00:00:25.260 --> 00:00:29.660 line:88%
+Pero aquí, en esta columna, tenemos un límite de
+
+9
+00:00:29.680 --> 00:00:30.520 line:88%
+tres.
+
+10
+00:00:30.540 --> 00:00:35.920 line:88%
+Ese es el límite WIP, Work In Progress, que significa trabajo
+
+11
+00:00:35.940 --> 00:00:37.520 line:88%
+en curso.
+
+12
+00:00:37.540 --> 00:00:39.970 line:88%
+Si hay más de tres, no debería dejar.
+
+13
+00:00:40.040 --> 00:00:43.580 line:88%
+Esto evita que empecemos mucho y terminemos poco.
+
+14
+00:00:44.000 --> 00:00:47.780 line:88%
+Cuando una tarea termina, pasa a Hecho, que es Done.
+
+15
+00:00:47.800 --> 00:00:50.840 line:88%
+Aquí están las últimas tarjetas que hemos terminado
+
+16
+00:00:50.860 --> 00:00:52.360 line:88%
+recientemente.
+
+17
+00:00:53.480 --> 00:00:57.700 line:88%
+Y el tiempo desde que se crea en el Backlog hasta que
+
+18
+00:00:57.720 --> 00:01:01.720 line:88%
+está hecha es el lead time.
+
+19
+00:01:03.460 --> 00:01:06.900 line:88%
+Este es el flujo continuo como tal.
+
+20
+00:01:06.920 --> 00:01:10.400 line:88%
+Ahora podemos pasar a Gitflow, que ordena
+
+21
+00:01:10.420 --> 00:01:12.880 line:88%
+el código con ramas.
+
+22
+00:01:13.720 --> 00:01:17.880 line:88%
+Como podemos ver, aquí lo organizamos
+
+23
+00:01:18.640 --> 00:01:22.660 line:88%
+en ramas. En main está la versión estable.
+
+24
+00:01:23.340 --> 00:01:27.370 line:88%
+La rama develop es la que reúne el trabajo en curso.
+
+25
+00:01:27.440 --> 00:01:30.660 line:88%
+Y de develop sale una rama feature por cada tarea del tablero.
+
+26
+00:01:30.680 --> 00:01:32.960 line:88%
+Se crea la rama feature, y miren:
+
+27
+00:01:32.980 --> 00:01:37.700 line:88%
+veamos cómo cada rama
+
+28
+00:01:37.720 --> 00:01:39.760 line:88%
+representa lo que se hizo.
+
+29
+00:01:40.780 --> 00:01:42.280 line:88%
+A ver, qué más…
+
+30
+00:01:43.860 --> 00:01:48.800 line:88%
+Dentro de eso también tenemos fix, que es para arreglar
+
+31
+00:01:48.820 --> 00:01:50.690 line:88%
+los errores que se han cometido,
+
+32
+00:01:50.760 --> 00:01:52.680 line:88%
+y docs, que es para agregar documentación.
+
+33
+00:01:52.700 --> 00:01:56.960 line:88%
+Aplicando estas metodologías es como pudimos llevar
+
+34
+00:01:56.980 --> 00:01:58.560 line:88%
+a cabo este trabajo.
+
+35
+00:01:58.580 --> 00:02:00.080 line:88%
+Muchas gracias.

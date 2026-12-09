@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.460 line:88%
+Now, back to our program, here
+
+2
+00:00:04.480 --> 00:00:08.060 line:88%
+we are going to talk a bit about the ISA we have
+
+3
+00:00:08.080 --> 00:00:12.420 line:88%
+implemented. Here is the whole ISA we described before; here you
+
+4
+00:00:12.440 --> 00:00:16.860 line:88%
+can see the instructions, and these instructions are used
+
+5
+00:00:16.880 --> 00:00:20.380 line:88%
+in the programs. Here we can see that we have
+
+6
+00:00:20.400 --> 00:00:24.380 line:88%
+nine programs. Let's open the first one, arithmetic with
+
+7
+00:00:24.400 --> 00:00:29.560 line:88%
+loops, and in «Open editor» you can see all the instructions
+
+8
+00:00:29.580 --> 00:00:31.620 line:88%
+of this program.
+
+9
+00:00:32.180 --> 00:00:36.700 line:88%
+Now, if we want to create a new program, we go to
+
+10
+00:00:36.720 --> 00:00:41.800 line:88%
+slot 10 of the program catalog, to see that this part
+
+11
+00:00:41.820 --> 00:00:43.830 line:88%
+of the catalog, number 10,
+
+12
+00:00:44.080 --> 00:00:49.420 line:88%
+is free. It is free, you can see all the slots, and now
+
+13
+00:00:49.440 --> 00:00:53.900 line:88%
+what we have to do is insert a program.
+
+14
+00:00:54.400 --> 00:00:59.240 line:88%
+Here I already have one loaded, which basically writes
+
+15
+00:00:59.260 --> 00:01:04.480 line:88%
+the letters C, H, A, P, A, L, A, the name of our team,
+
+16
+00:01:04.500 --> 00:01:08.180 line:88%
+on the LCD screen.
+
+17
+00:01:08.600 --> 00:01:12.520 line:88%
+Once we have entered the instructions we
+
+18
+00:01:12.540 --> 00:01:16.740 line:88%
+want, first we check the syntax. Here we can see
+
+19
+00:01:16.760 --> 00:01:20.900 line:88%
+that the syntax is verified, everything is correct, and
+
+20
+00:01:20.920 --> 00:01:26.260 line:88%
+now we click «Assemble and RUN». Here you can see that the
+
+21
+00:01:26.280 --> 00:01:28.200 line:88%
+program we wrote before
+
+22
+00:01:28.600 --> 00:01:31.980 line:88%
+works. There you can see the instructions being
+
+23
+00:01:32.000 --> 00:01:35.570 line:88%
+executed, and here the C is being generated;
+
+24
+00:01:35.820 --> 00:01:41.100 line:88%
+then it puts the H, the A, the P, and in the end it
+
+25
+00:01:41.120 --> 00:01:42.860 line:88%
+wrote CHAPALA.
+
+26
+00:01:43.420 --> 00:01:48.360 line:88%
+That way we can write our own programs,
+
+27
+00:01:48.380 --> 00:01:53.420 line:88%
+following the ISA we have defined, to get an idea of
+
+28
+00:01:53.440 --> 00:01:57.320 line:88%
+how to code. Here, in Program, is where the instructions
+
+29
+00:01:57.340 --> 00:01:58.480 line:88%
+are written.
+
+30
+00:01:58.500 --> 00:02:01.640 line:88%
+Here we see it has finished: in the end CHAPALA was written and the
+
+31
+00:02:01.660 --> 00:02:05.740 line:88%
+instructions are done. So you can see that a new program
+
+32
+00:02:05.760 --> 00:02:07.080 line:88%
+can indeed be created.

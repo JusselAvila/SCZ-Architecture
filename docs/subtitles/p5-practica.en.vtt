@@ -1,0 +1,245 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:07.520 line:88%
+Hi, I'm Jussel. In this video we'll see how the keyboard connects
+
+2
+00:00:07.540 --> 00:00:12.240 line:88%
+to the LCD screen inside the simulator. There are three things: input through the
+
+3
+00:00:12.260 --> 00:00:16.120 line:88%
+virtual keyboard, storing the keys in a queue inside RAM
+
+4
+00:00:16.140 --> 00:00:20.160 line:88%
+and showing those letters on an 8×1 LCD.
+
+5
+00:00:20.980 --> 00:00:26.360 line:88%
+The program and the memory map are
+
+6
+00:00:26.380 --> 00:00:28.920 line:88%
+here, so let's load it:
+
+7
+00:00:29.480 --> 00:00:34.800 line:88%
+it's program 8. If it isn't right, we'll
+
+8
+00:00:34.820 --> 00:00:36.320 line:88%
+restart it.
+
+9
+00:00:41.660 --> 00:00:47.100 line:88%
+Let's flush the cache. As we can see, this is the
+
+10
+00:00:47.120 --> 00:00:48.620 line:88%
+input panel,
+
+11
+00:00:52.480 --> 00:00:56.960 line:88%
+the input panel itself. We can also notice, if
+
+12
+00:00:56.980 --> 00:01:01.660 line:88%
+we look at frame 7,
+
+13
+00:01:01.680 --> 00:01:06.980 line:88%
+that it says
+
+14
+00:01:07.000 --> 00:01:12.280 line:88%
+"Memory-mapped I/O, frame 7": it means the keyboard and the LCD don't
+
+15
+00:01:12.300 --> 00:01:15.680 line:88%
+have instructions of their own; they are connected to fixed
+
+16
+00:01:15.700 --> 00:01:17.000 line:88%
+memory addresses.
+
+17
+00:01:17.020 --> 00:01:22.320 line:88%
+If you look, the keyboard uses addresses E0
+
+18
+00:01:22.340 --> 00:01:27.530 line:88%
+to E7 and the LCD uses E8 to EF.
+
+19
+00:01:27.600 --> 00:01:31.740 line:88%
+The CPU handles them with two instructions: IN to read the keyboard and
+
+20
+00:01:31.760 --> 00:01:33.260 line:88%
+OUT to write to the LCD.
+
+21
+00:01:33.880 --> 00:01:37.440 line:88%
+When the program runs… let's run it; before sending anything,
+
+22
+00:01:37.460 --> 00:01:40.480 line:88%
+as we can see, the queue is empty. Let's run it.
+
+23
+00:01:45.860 --> 00:01:49.300 line:88%
+Now let's see the result of this run.
+
+24
+00:01:54.620 --> 00:01:58.740 line:88%
+Here it waits for the keyboard. It isn't stuck; the
+
+25
+00:01:58.760 --> 00:02:04.160 line:88%
+program repeats IN and then JZ (jump if zero), which means:
+
+26
+00:02:04.180 --> 00:02:09.440 line:88%
+if the queue is empty, ask again. This is busy waiting.
+
+27
+00:02:09.920 --> 00:02:15.040 line:88%
+Since this part is empty, that's the
+
+28
+00:02:15.060 --> 00:02:18.480 line:88%
+reason it looks like this, and of course the LCD too.
+
+29
+00:02:18.940 --> 00:02:21.640 line:88%
+We need to type something; let's type something easy:
+
+30
+00:02:22.100 --> 00:02:23.600 line:88%
+it'll be "hola".
+
+31
+00:02:25.320 --> 00:02:27.660 line:88%
+I type it on the virtual keyboard.
+
+32
+00:02:28.260 --> 00:02:31.980 line:88%
+Now it's here.
+
+33
+00:02:34.620 --> 00:02:38.100 line:88%
+These would be the four letters I'll send to the queue.
+
+34
+00:02:38.120 --> 00:02:42.300 line:88%
+I press Enter, and it still hasn't reached the CPU: it's in the
+
+35
+00:02:42.320 --> 00:02:43.820 line:88%
+keyboard.
+
+36
+00:02:43.840 --> 00:02:45.380 line:88%
+When you press "Send",
+
+37
+00:02:46.360 --> 00:02:50.480 line:88%
+each key travels and is stored in the queue, which is in RAM; it's a circular
+
+38
+00:02:50.500 --> 00:02:52.000 line:88%
+buffer.
+
+39
+00:02:53.020 --> 00:02:58.360 line:88%
+Here the cells fill up and you can see the key counter
+
+40
+00:02:58.380 --> 00:03:03.800 line:88%
+change. There's a pointer, the head, which marks where to read, and
+
+41
+00:03:03.820 --> 00:03:08.680 line:88%
+the tail, which marks where to write. Since it's circular, when it reaches the end of
+
+42
+00:03:08.700 --> 00:03:14.040 line:88%
+the available positions, it goes back to the start. The program takes
+
+43
+00:03:14.060 --> 00:03:19.420 line:88%
+the keys out one by one with IN, and each time the
+
+44
+00:03:19.440 --> 00:03:20.940 line:88%
+head moves forward.
+
+45
+00:03:22.020 --> 00:03:26.940 line:88%
+Now let's look at the LCD: every letter the program takes from the queue
+
+46
+00:03:26.960 --> 00:03:31.740 line:88%
+is sent with OUT to the video buffer. That buffer has 8 positions, one per
+
+47
+00:03:31.760 --> 00:03:36.920 line:88%
+character on the screen. The cursor moves on its own, so the keys appear
+
+48
+00:03:36.940 --> 00:03:41.400 line:88%
+one after another, in the order I typed them. When the
+
+49
+00:03:41.420 --> 00:03:46.000 line:88%
+four I sent arrive, the program ends. At the start the program also
+
+50
+00:03:46.020 --> 00:03:50.600 line:88%
+sends code 12, which clears the screen.
+
+51
+00:03:52.060 --> 00:03:57.520 line:88%
+In summary, and we're about to finish: the keys
+
+52
+00:03:57.540 --> 00:04:02.440 line:88%
+come in through the virtual keyboard, are stored in a circular queue in RAM, and the
+
+53
+00:04:02.460 --> 00:04:06.640 line:88%
+program reads them with IN and shows them on the LCD with OUT.
+
+54
+00:04:06.660 --> 00:04:12.060 line:88%
+Right now it will get the A and
+
+55
+00:04:12.080 --> 00:04:13.580 line:88%
+finish the process.
+
+56
+00:04:26.960 --> 00:04:31.720 line:88%
+It's done; let's see how it stops with the
+
+57
+00:04:31.740 --> 00:04:33.240 line:88%
+HLT instruction.
+
+58
+00:04:34.220 --> 00:04:39.660 line:88%
+There it is. That's how the queue ends up; it's waiting. We could enter more
+
+59
+00:04:39.680 --> 00:04:44.560 line:88%
+data to fill it, but keep in mind that here we've already
+
+60
+00:04:44.580 --> 00:04:47.340 line:88%
+stopped; this is more than enough. Thank you very much for
+
+61
+00:04:47.360 --> 00:04:49.360 line:88%
+listening.

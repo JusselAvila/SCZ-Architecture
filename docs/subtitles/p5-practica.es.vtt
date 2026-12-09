@@ -1,0 +1,245 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:07.520 line:88%
+Hola, soy Jussel. En este video vamos a ver cómo se conecta el teclado
+
+2
+00:00:07.540 --> 00:00:12.240 line:88%
+con la pantalla LCD dentro del simulador. Son tres cosas: el ingreso por el
+
+3
+00:00:12.260 --> 00:00:16.120 line:88%
+teclado virtual, el almacenamiento de las teclas en una cola dentro de la RAM
+
+4
+00:00:16.140 --> 00:00:20.160 line:88%
+y la proyección de esas letras en un LCD de 8×1.
+
+5
+00:00:20.980 --> 00:00:26.360 line:88%
+El programa y el mapa de memoria están
+
+6
+00:00:26.380 --> 00:00:28.920 line:88%
+acá, así que vamos a cargarlo:
+
+7
+00:00:29.480 --> 00:00:34.800 line:88%
+es el programa 8. Si no está bien, vamos a
+
+8
+00:00:34.820 --> 00:00:36.320 line:88%
+reiniciarlo.
+
+9
+00:00:41.660 --> 00:00:47.100 line:88%
+Vamos a vaciar la caché. Como podemos ver, este es el
+
+10
+00:00:47.120 --> 00:00:48.620 line:88%
+panel de entrada,
+
+11
+00:00:52.480 --> 00:00:56.960 line:88%
+el panel de entrada como tal. También podemos darnos cuenta, si
+
+12
+00:00:56.980 --> 00:01:01.660 line:88%
+nos fijamos en el marco 7,
+
+13
+00:01:01.680 --> 00:01:06.980 line:88%
+de que dice
+
+14
+00:01:07.000 --> 00:01:12.280 line:88%
+«E/S mapeada en memoria, marco 7»: significa que el teclado y el LCD no
+
+15
+00:01:12.300 --> 00:01:15.680 line:88%
+tienen instrucciones propias; están conectados a direcciones fijas
+
+16
+00:01:15.700 --> 00:01:17.000 line:88%
+de memoria.
+
+17
+00:01:17.020 --> 00:01:22.320 line:88%
+Si se fijan, el teclado usa las direcciones de E0
+
+18
+00:01:22.340 --> 00:01:27.530 line:88%
+a E7 y el LCD de E8 a EF.
+
+19
+00:01:27.600 --> 00:01:31.740 line:88%
+La CPU los maneja con dos instrucciones: IN para leer el teclado y
+
+20
+00:01:31.760 --> 00:01:33.260 line:88%
+OUT para escribir en el LCD.
+
+21
+00:01:33.880 --> 00:01:37.440 line:88%
+Cuando se ejecuta el programa… vamos a ejecutarlo; antes de enviar nada,
+
+22
+00:01:37.460 --> 00:01:40.480 line:88%
+como podemos ver, la cola está vacía. Vamos a ejecutarlo.
+
+23
+00:01:45.860 --> 00:01:49.300 line:88%
+Ahora vamos a ver cuál es el resultado de esta ejecución.
+
+24
+00:01:54.620 --> 00:01:58.740 line:88%
+Aquí espera el teclado. No está trabado, sino que el
+
+25
+00:01:58.760 --> 00:02:04.160 line:88%
+programa repite IN y después JZ (jump if zero), que significa:
+
+26
+00:02:04.180 --> 00:02:09.440 line:88%
+si la cola está vacía, vuelve a preguntar. Esto es espera activa.
+
+27
+00:02:09.920 --> 00:02:15.040 line:88%
+Como esta parte está vacía, esa es la
+
+28
+00:02:15.060 --> 00:02:18.480 line:88%
+razón por la que está así, y obviamente el LCD también.
+
+29
+00:02:18.940 --> 00:02:21.640 line:88%
+Hay que escribir algo; vamos a escribir algo fácil:
+
+30
+00:02:22.100 --> 00:02:23.600 line:88%
+va a ser «hola».
+
+31
+00:02:25.320 --> 00:02:27.660 line:88%
+Lo escribo en el teclado virtual.
+
+32
+00:02:28.260 --> 00:02:31.980 line:88%
+Ahora ya está aquí.
+
+33
+00:02:34.620 --> 00:02:38.100 line:88%
+Estas serían las cuatro letras que voy a enviar a la cola.
+
+34
+00:02:38.120 --> 00:02:42.300 line:88%
+Aprieto Enter, y todavía no llega a la CPU: está en el
+
+35
+00:02:42.320 --> 00:02:43.820 line:88%
+teclado.
+
+36
+00:02:43.840 --> 00:02:45.380 line:88%
+Cuando se aprieta «Enviar»,
+
+37
+00:02:46.360 --> 00:02:50.480 line:88%
+cada tecla viaja y se guarda en la cola, que está en la RAM; es un buffer
+
+38
+00:02:50.500 --> 00:02:52.000 line:88%
+circular.
+
+39
+00:02:53.020 --> 00:02:58.360 line:88%
+Aquí van ocupando las celdas y se ve cómo va cambiando el contador de
+
+40
+00:02:58.380 --> 00:03:03.800 line:88%
+teclas. Hay un puntero, la cabeza (head), que marca dónde se lee, y
+
+41
+00:03:03.820 --> 00:03:08.680 line:88%
+la cola (tail), que marca dónde se escribe. Como es circular, cuando llega al final de
+
+42
+00:03:08.700 --> 00:03:14.040 line:88%
+las posiciones posibles, vuelve al principio. El programa saca
+
+43
+00:03:14.060 --> 00:03:19.420 line:88%
+las teclas una a una con IN, y cada vez que lo hace avanza la
+
+44
+00:03:19.440 --> 00:03:20.940 line:88%
+cabeza.
+
+45
+00:03:22.020 --> 00:03:26.940 line:88%
+Ahora vamos a ver el LCD: cada letra que el programa saca de la cola la
+
+46
+00:03:26.960 --> 00:03:31.740 line:88%
+manda con OUT al buffer de video. Ese buffer tiene 8 posiciones, una por cada
+
+47
+00:03:31.760 --> 00:03:36.920 line:88%
+carácter de la pantalla. El cursor avanza solo, y por eso las teclas aparecen
+
+48
+00:03:36.940 --> 00:03:41.400 line:88%
+una tras otra, en el orden en que las escribí. Cuando llegan las
+
+49
+00:03:41.420 --> 00:03:46.000 line:88%
+cuatro que envié, el programa termina. Al principio el programa también
+
+50
+00:03:46.020 --> 00:03:50.600 line:88%
+envía el código 12, que es el de limpiar la pantalla.
+
+51
+00:03:52.060 --> 00:03:57.520 line:88%
+En resumen, y ahorita vamos a terminar esto: las teclas
+
+52
+00:03:57.540 --> 00:04:02.440 line:88%
+entran por el teclado virtual, se guardan en una cola circular en la RAM, y el
+
+53
+00:04:02.460 --> 00:04:06.640 line:88%
+programa las lee con IN y las muestra en el LCD con OUT.
+
+54
+00:04:06.660 --> 00:04:12.060 line:88%
+Ahorita mismo va a tener la A y va a
+
+55
+00:04:12.080 --> 00:04:13.580 line:88%
+terminar el proceso.
+
+56
+00:04:26.960 --> 00:04:31.720 line:88%
+Ya terminó; vamos a ver cómo se detiene con la
+
+57
+00:04:31.740 --> 00:04:33.240 line:88%
+instrucción HLT.
+
+58
+00:04:34.220 --> 00:04:39.660 line:88%
+Ya está. Así queda la cola; está esperando. Podemos ingresar más
+
+59
+00:04:39.680 --> 00:04:44.560 line:88%
+información para rellenarla, pero tengan en cuenta que aquí ya
+
+60
+00:04:44.580 --> 00:04:47.340 line:88%
+hicimos una parada; esto es más que suficiente. Muchas gracias por haber
+
+61
+00:04:47.360 --> 00:04:49.360 line:88%
+escuchado.

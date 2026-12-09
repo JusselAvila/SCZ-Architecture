@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapala Butchery · SIS-131</title>
+<meta name="claude:search" content="Portal web bilingüe (español/inglés) de un proyecto universitario: un simulador de CPU de 8 bits hecho en hoja de cálculo y un módulo de computación cuántica con Qiskit. Tiene la ficha del simulador, diagramas de arquitectura, tabla ISA, mapas de memoria, manual de uso, galería de 16 cápsulas de video con subtítulos, equipo y enlaces. Estilo de hoja técnica oscura con acentos verde fósforo, como el sitio de un proyecto de código abierto.">
+<meta name="description" content="Simulador de CPU de 8 bits (buses tri-estado, caché L1/L2, memoria virtual, E/S) y computación cuántica con Qiskit · UCB San Pablo · SIS-131">
+<link rel="icon" href="assets/logo-chapala.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5.0.18/index.css">
+<style>
+/* VOICE: proyecto de código abierto serio y generoso, "regalo a la comunidad"; técnico, claro.
+   IDEA: la hoja de datos (datasheet) del propio CPU de 8 bits, con la identidad fósforo del equipo.
+   PICTURE: el CPU con sus tres buses de colores (direcciones rosa, datos azul, control naranja) y un dato que viaja.
+   COLOUR+TYPE: tinta azul noche, verde fósforo del logo como acento; colores de bus del simulador. Space Grotesk / Inter / JetBrains Mono; Press Start 2P solo en el nombre.
+   LAYOUT: barra con membrete UCB + navegación + ES/EN; héroe; bandas a todo el ancho; contenido máx. 1240px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1020);--bg2:light-dark(#f2f5f9,#0f1729);--panel:light-dark(#ffffff,#121c31);--line:light-dark(#d8dee8,#24304a);
+--ink:light-dark(#0b1220,#e7edf7);--mute:light-dark(#4a5568,#9aa8c0);--acc:light-dark(#0b7a4b,#7dffb4);--acc2:light-dark(#e6f7ef,#10261f);
+--addr:light-dark(#c2185b,#ff7aa8);--data:light-dark(#1565c0,#5aa9ff);--ctl:light-dark(#c75c00,#ff9a3c);--warn:light-dark(#b45309,#ffd23f);
+--head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--pix:'Press Start 2P',monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip}
+html[lang=es] [lang=en]:not(html),html[lang=en] [lang=es]:not(html){display:none!important}
+h1,h2,h3{font-family:var(--head);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,44px);font-weight:600}h3{font-size:20px;font-weight:600}
+a{color:var(--acc)}code,.mono{font-family:var(--mono)}code{font-size:.92em;overflow-wrap:anywhere}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.alt{background:var(--bg2)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--mute);max-width:68ch;margin:12px 0 0}
+pre,.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-family:var(--head);font-weight:600;color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px var(--body);text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--acc);color:light-dark(#fff,#04140c);border-color:var(--acc)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--data);outline-offset:2px}
+.pending{opacity:.6;cursor:not-allowed;border-style:dashed!important}
+.mermaid svg{max-height:640px;height:auto}.mermaid{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0;text-align:center;overflow-x:auto;font-family:var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+
+</head>
+<body>
+
+<!-- ===================== BARRA SUPERIOR: membrete + navegación + idioma ===================== -->
+<style>
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.memb{display:flex;align-items:center;gap:12px;padding:6px max(5vw,16px);font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.memb img{height:28px;width:auto}.memb b{color:var(--ink);font-weight:600}
+.bar{display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img,.tm-id img,footer img{background:#0a1020;border-radius:8px;padding:3px}.brand img{width:48px;height:auto;image-rendering:pixelated}
+.brand span{font:12px/1.4 var(--pix);color:var(--acc)}
+.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;padding:10px 10px;border-radius:8px;text-decoration:none;color:var(--mute);font-size:14px;font-weight:600}
+.nav a:hover,.nav a.on{color:var(--ink);background:var(--bg2)}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.lang button{min-height:40px;min-width:44px;border:0;background:transparent;color:var(--mute);font:600 14px var(--body);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#04140c)}
+@media(max-width:600px){.memb{font-size:11px;gap:2px 8px;padding-block:4px}.memb>span:last-child{display:none}}
+@media(max-width:900px){.nav{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px max(5vw,16px);display:none}.nav.open{display:flex}.menu{display:inline-flex!important}}
+.menu{display:none;margin-left:auto;min-height:44px;min-width:44px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+</style>
+<header class="top">
+  <div class="memb">
+    <img src="assets/ucb-logo.png" alt="Logo UCB San Pablo" onerror="this.remove()">
+    <span><b>Universidad Católica Boliviana «San Pablo»</b> · <span lang="es">Sede Santa Cruz · Ingeniería de Software</span><span lang="en">Santa Cruz Campus · Software Engineering</span></span>
+    <span>SIS-131 · <span lang="es">Arquitectura de Computadoras</span><span lang="en">Computer Architecture</span> · Ing. Paulo César Loayza Carrasco · II-2026</span>
+  </div>
+  <div class="bar">
+    <a class="brand" href="#inicio"><img src="assets/logo-chapala.png" alt="Logo Chapala Butchery"><span>CHAPALA<br>BUTCHERY</span></a>
+    <button class="menu" id="menu" aria-label="Menú" aria-expanded="false">☰</button>
+    <nav class="nav" id="nav" aria-label="Secciones">
+      <a href="#simulador"><span lang="es">Simulador</span><span lang="en">Simulator</span></a>
+      <a href="#arquitectura"><span lang="es">Arquitectura</span><span lang="en">Architecture</span></a>
+      <a href="#isa">ISA</a>
+      <a href="#memoria"><span lang="es">Memoria</span><span lang="en">Memory</span></a>
+      <a href="#manual">Manual</a>
+      <a href="#videos">Videos</a>
+      <a href="#cuantica"><span lang="es">Cuántica</span><span lang="en">Quantum</span></a>
+      <a href="#metodologia"><span lang="es">Kanban y Gitflow</span><span lang="en">Kanban &amp; Gitflow</span></a>
+      <a href="#equipo"><span lang="es">Equipo</span><span lang="en">Team</span></a>
+      <a href="#recursos"><span lang="es">Recursos</span><span lang="en">Resources</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language"><button id="l-es" aria-pressed="true">ES</button><button id="l-en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+
+<!-- ===================== HÉROE ===================== -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,60px);font-weight:600;letter-spacing:-.01em}
+.hero .kick{font:600 15px var(--body);color:var(--acc);margin-bottom:14px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.facts span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mute)}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 30px 60px -30px color-mix(in srgb,var(--acc) 30%,transparent)}
+.chip svg{width:100%;height:auto;display:block}
+.chip text{font-family:var(--mono);fill:var(--ink)}
+.bx{fill:var(--bg2);stroke:var(--line);stroke-width:1.5}
+.bx.cpu{fill:var(--acc2);stroke:var(--acc)}
+.bl{stroke-width:5;fill:none;stroke-linecap:round}
+.tok{filter:drop-shadow(0 0 6px var(--warn))}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="band" id="inicio">
+  <div class="wrap hero">
+    <div>
+      <div class="kick"><span lang="es">Regalo a la comunidad académica · código abierto</span><span lang="en">A gift to the academic community · open source</span></div>
+      <h1><span lang="es">Mira cómo se mueve cada byte dentro de un computador</span><span lang="en">Watch every byte move inside a computer</span></h1>
+      <p class="lead"><span lang="es">Un simulador de CPU de 8 bits en hoja de cálculo que anima buses tri-estado, la micro-palabra de control, la caché L1/L2, la memoria virtual con fallos de página y la E/S con teclado y LCD. Y un módulo de computación cuántica con Qiskit que lleva la misma idea al qubit.</span><span lang="en">An 8-bit CPU simulator built in a spreadsheet that animates tri-state buses, the control word, the L1/L2 cache, paged virtual memory with page faults and memory-mapped I/O with keyboard and LCD. Plus a quantum computing module with Qiskit that takes the same idea to the qubit.</span></p>
+      <div class="cta">
+        <a class="btn pri" data-link="simulador" href=""><span lang="es">⬇ Descargar simulador</span><span lang="en">⬇ Download simulator</span></a>
+        <a class="btn" href="#videos"><span lang="es">▶ Ver las 16 cápsulas</span><span lang="en">▶ Watch the 16 videos</span></a>
+        <a class="btn" data-link="repo" href=""><span lang="es">Repositorio GitHub</span><span lang="en">GitHub repository</span></a>
+      </div>
+      <div class="facts"><span>CPU 8 bits</span><span>Von Neumann</span><span lang="es">27 señales + campo ALU</span><span lang="en">27 signals + ALU field</span><span>L1I 8 B · L1D 8 B · L2 32 B</span><span>RAM 256 B · Virtual 512 B</span><span>Qiskit · Bell |Φ⁺⟩</span></div>
+    </div>
+    <figure class="chip" style="margin:0">
+      <svg viewBox="0 0 640 420" role="img" aria-label="CPU de 8 bits conectada por bus de direcciones, de datos y de control a caché, RAM, disco y E/S">
+        <rect class="bx cpu" x="20" y="20" width="250" height="150" rx="12"/>
+        <text x="36" y="48" font-size="15" font-weight="600">CPU · 8 bits</text>
+        <g font-size="12"><rect class="bx" x="36" y="62" width="50" height="30" rx="5"/><text x="47" y="82">AX</text><rect class="bx" x="92" y="62" width="50" height="30" rx="5"/><text x="103" y="82">BX</text><rect class="bx" x="148" y="62" width="50" height="30" rx="5"/><text x="159" y="82">CX</text><rect class="bx" x="204" y="62" width="50" height="30" rx="5"/><text x="215" y="82">DX</text>
+        <text x="36" y="116">PC · IR · MAR · MDR</text><text x="36" y="138">ALU · ZF CF SF</text><text x="36" y="158" fill="var(--acc)">CW = 27 + ALU</text></g>
+        <g id="buses">
+          <path class="bl" stroke="var(--addr)" d="M270 70 H610"/><path class="bl" stroke="var(--data)" d="M270 105 H610"/><path class="bl" stroke="var(--ctl)" d="M270 140 H610"/>
+          <g stroke-width="3"><path stroke="var(--addr)" d="M330 70 V250"/><path stroke="var(--data)" d="M345 105 V250"/><path stroke="var(--ctl)" d="M360 140 V250"/>
+          <path stroke="var(--addr)" d="M455 70 V250"/><path stroke="var(--data)" d="M470 105 V250"/><path stroke="var(--ctl)" d="M485 140 V250"/>
+          <path stroke="var(--addr)" d="M570 70 V250"/><path stroke="var(--data)" d="M585 105 V250"/><path stroke="var(--ctl)" d="M600 140 V250"/></g>
+        </g>
+        <g font-size="12"><text x="282" y="62" fill="var(--addr)"><tspan lang="es">Direcciones</tspan><tspan lang="en">Address</tspan></text><text x="282" y="97" fill="var(--data)"><tspan lang="es">Datos</tspan><tspan lang="en">Data</tspan></text><text x="282" y="132" fill="var(--ctl)"><tspan lang="es">Control</tspan><tspan lang="en">Control</tspan></text></g>
+        <rect class="bx" x="300" y="250" width="100" height="70" rx="8"/><text x="314" y="276" font-size="13" font-weight="600">L1I · L1D</text><text x="314" y="296" font-size="12">8 B · 8 B</text><text x="314" y="312" font-size="12">L2 32 B</text>
+        <rect class="bx" x="425" y="250" width="100" height="70" rx="8"/><text x="439" y="276" font-size="13" font-weight="600">RAM</text><text x="439" y="296" font-size="12">256 B</text><text x="439" y="312" font-size="12"><tspan lang="es">8 marcos</tspan><tspan lang="en">8 frames</tspan></text>
+        <rect class="bx" x="540" y="250" width="90" height="70" rx="8"/><text x="552" y="276" font-size="13" font-weight="600">E/S · I/O</text><text x="552" y="296" font-size="12"><tspan lang="es">Teclado</tspan><tspan lang="en">Keyboard</tspan></text><text x="552" y="312" font-size="12">LCD 8×1</text>
+        <path stroke="var(--line)" stroke-width="3" stroke-dasharray="6 6" d="M475 320 V352" fill="none"/>
+        <rect class="bx" x="410" y="352" width="130" height="50" rx="8"/><text x="422" y="374" font-size="12" font-weight="600"><tspan lang="es">Disco · virtual</tspan><tspan lang="en">Disk · virtual</tspan></text><text x="422" y="392" font-size="12">512 B · 16 pág.</text>
+        <g transform="translate(50,200)"><rect x="0" y="0" width="210" height="56" rx="6" fill="#0d2a1c" stroke="#1d5e3d"/>
+          <text id="lcdtx" x="14" y="38" font-size="26" fill="#7dffb4" style="letter-spacing:4px;fill:#7dffb4">CHAPALA</text></g>
+        <text x="50" y="280" font-size="12" fill="var(--mute)"><tspan lang="es">LCD 8×1 · buffer 0xE8–0xEF</tspan><tspan lang="en">LCD 8×1 · buffer 0xE8–0xEF</tspan></text>
+        <circle class="tok" r="8" fill="var(--warn)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M270 105 H470 V250"/></circle>
+        <circle r="6" fill="var(--addr)" opacity=".9"><animateMotion dur="3.2s" repeatCount="indefinite" begin="-.6s" path="M270 70 H455 V250"/></circle>
+      </svg>
+      <figcaption style="font-size:13px;color:var(--mute);padding:6px 8px 2px"><span lang="es">La CPU pone la dirección en el bus de direcciones y el dato viaja por el bus de datos hasta la RAM. Solo un emisor maneja cada bus a la vez.</span><span lang="en">The CPU drives the address bus and the data travels on the data bus to RAM. Only one emitter drives each bus at a time.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== CÁTEDRA ===================== -->
+<style>.cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}.cat div{background:var(--panel);padding:14px 16px}.cat small{display:block;color:var(--mute);font-size:13px}.cat b{font-family:var(--head);font-weight:600}</style>
+<section class="band alt" id="catedra" style="padding-block:32px">
+  <div class="wrap cat">
+    <div><small lang="es">Universidad</small><small lang="en">University</small><b>UCB «San Pablo» · Santa Cruz</b></div>
+    <div><small lang="es">Departamento · Carrera</small><small lang="en">Department · Program</small><b lang="es">Ingenierías y Ciencias Exactas · Ing. de Software</b><b lang="en">Engineering &amp; Exact Sciences · Software Eng.</b></div>
+    <div><small lang="es">Asignatura</small><small lang="en">Course</small><b lang="es">SIS-131 Arquitectura de Computadoras</b><b lang="en">SIS-131 Computer Architecture</b></div>
+    <div><small lang="es">Docente</small><small lang="en">Professor</small><b>Ing. Paulo César Loayza Carrasco</b></div>
+    <div><small lang="es">Evaluación</small><small lang="en">Assessment</small><b lang="es">Proyecto integrador final · II-2026</b><b lang="en">Final capstone project · II-2026</b></div>
+  </div>
+</section>
+
+<!-- ===================== SIMULADOR ===================== -->
+<style>.spec h3{font-size:17px;margin-bottom:6px}.spec p{margin:0;color:var(--mute);font-size:15px}.spec .n{font:600 26px var(--head);color:var(--acc);display:block;margin-bottom:4px}
+.shot{margin:0}.shot img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}.shot figcaption{font-size:13px;color:var(--mute);margin-top:6px}</style>
+<section class="band" id="simulador">
+  <div class="wrap">
+    <h2><span lang="es">El simulador de 8 bits</span><span lang="en">The 8-bit simulator</span></h2>
+    <p class="lead"><span lang="es">Un libro de LibreOffice Calc con macros que simula un computador completo de un solo núcleo, un proceso y un hilo. Cada pieza de la especificación del curso está visible y animada.</span><span lang="en">A LibreOffice Calc workbook with macros that simulates a complete single-core, single-process, single-thread computer. Every part of the course specification is visible and animated.</span></p>
+    <div class="grid" style="margin-top:28px">
+      <div class="card spec"><span class="n">CPU</span><h3 lang="es">Registros y FLAGS</h3><h3 lang="en">Registers and FLAGS</h3><p lang="es">AX acumulador, BX base, CX contador, DX datos y E/S. PC (9 bits), IR (16 bits), MAR, MDR, TMP y Z de la ALU. Banderas ZF, CF y SF.</p><p lang="en">AX accumulator, BX base, CX counter, DX data and I/O. PC (9 bits), IR (16 bits), MAR, MDR, ALU TMP and Z. Flags ZF, CF and SF.</p></div>
+      <div class="card spec"><span class="n">4</span><h3 lang="es">Fases del ciclo</h3><h3 lang="en">Cycle phases</h3><p lang="es">Fetch, Decode, Execute y Store, paso a paso por micro-paso o por instrucción.</p><p lang="en">Fetch, Decode, Execute and Store, step by step per micro-step or per instruction.</p></div>
+      <div class="card spec"><span class="n">3</span><h3 lang="es">Buses y tri-estado</h3><h3 lang="en">Buses and tri-state</h3><p lang="es">Direcciones (unidireccional), datos (bidireccional) y control. Bus interno de la CPU y bus externo del sistema. Un solo emisor a la vez; el resto en High-Z.</p><p lang="en">Address (one-way), data (two-way) and control. CPU internal bus and system external bus. One emitter at a time; the rest in High-Z.</p></div>
+      <div class="card spec"><span class="n">27</span><h3 lang="es">Micro-palabra de control</h3><h3 lang="en">Control word</h3><p lang="es">27 señales más un campo ALU de 4 bits, leídas de una ROM de microcódigo editable en cada micro-paso; las líneas activas se iluminan.</p><p lang="en">27 signals plus a 4-bit ALU field, read from an editable microcode ROM on every micro-step; active lines light up.</p></div>
+      <div class="card spec"><span class="n">L1/L2</span><h3 lang="es">Caché multinivel</h3><h3 lang="en">Multilevel cache</h3><p lang="es">L1I 8 B y L1D 8 B (una línea cada una) y L2 unificada de 32 B (4 líneas de 8 B, asociativa, LRU). Hit en verde, Miss en rojo y Hit Rate.</p><p lang="en">L1I 8 B and L1D 8 B (one line each) and a unified 32 B L2 (4 × 8 B lines, associative, LRU). Green hit, red miss and hit rate.</p></div>
+      <div class="card spec"><span class="n">16→8</span><h3 lang="es">Memoria virtual</h3><h3 lang="en">Virtual memory</h3><p lang="es">512 B en 16 páginas de 32 B sobre 256 B de RAM en 8 marcos. Tabla de marcos, fallo de página, FIFO o LRU y swap.</p><p lang="en">512 B in 16 pages of 32 B over 256 B of RAM in 8 frames. Page table, page fault, FIFO or LRU and swap.</p></div>
+      <div class="card spec"><span class="n">E/S</span><h3 lang="es">Teclado y LCD 8×1</h3><h3 lang="en">Keyboard and 8×1 LCD</h3><p lang="es">E/S mapeada en memoria: cola circular de 8 B (En_KBD) y buffer de video de 8 B (Ld_LCD) en el marco M7.</p><p lang="en">Memory-mapped I/O: an 8 B ring buffer (En_KBD) and an 8 B video buffer (Ld_LCD) in frame M7.</p></div>
+      <div class="card spec"><span class="n">CRUD</span><h3 lang="es">Editor de programas</h3><h3 lang="en">Program editor</h3><p lang="es">Crear, editar, guardar, borrar con confirmación y ensamblar y ejecutar. Catálogo de 9 programas y espacio libre.</p><p lang="en">Create, edit, save, delete with confirmation and assemble &amp; run. A catalog of 9 programs plus a free slot.</p></div>
+    </div>
+    <div class="grid" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <figure class="shot"><img src="assets/screens/panel-cpu-memoria.jpg" alt="Panel del simulador: registros, bus interno, MMU, cachés y tabla de marcos" loading="lazy"><figcaption lang="es">Panel: registros con su buffer tri-estado, bus interno, MMU, cachés L1/L2, RAM y tabla de marcos.</figcaption><figcaption lang="en">Panel: registers with their tri-state buffers, internal bus, MMU, L1/L2 caches, RAM and page table.</figcaption></figure>
+      <figure class="shot"><img src="assets/screens/editor-crud.jpg" alt="Editor de programas con catálogo y botones de crear, guardar, borrar y ejecutar" loading="lazy"><figcaption lang="es">Directorio de programas: editor, ensamblador, catálogo y botones CRUD.</figcaption><figcaption lang="en">Program directory: editor, assembler, catalog and CRUD buttons.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ARQUITECTURA ===================== -->
+<style>.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;margin-top:24px;align-items:start}
+.cw{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}.cw span{font:12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:var(--mute);min-width:62px;text-align:center}
+.cw span.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#04140c);font-weight:600}
+.vec{font:600 15px var(--mono);letter-spacing:.08em;word-break:break-all}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input{font:16px var(--body);min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.formula{font:14px/1.7 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+.ok{color:var(--acc);font-weight:600}.bad{color:var(--addr);font-weight:600}</style>
+<section class="band alt" id="arquitectura">
+  <div class="wrap">
+    <h2><span lang="es">Microarquitectura</span><span lang="en">Microarchitecture</span></h2>
+    <p class="lead"><span lang="es">Arquitectura Von Neumann pura: instrucciones y datos comparten la memoria y los buses. La unidad de control emite la micro-palabra que abre y cierra cada buffer tri-estado.</span><span lang="en">Pure Von Neumann architecture: instructions and data share memory and buses. The control unit emits the control word that opens and closes every tri-state buffer.</span></p>
+    <div class="two">
+<pre class="mermaid" lang="es">flowchart TB
+  subgraph CPU["CPU 8 bits · 1 núcleo"]
+    direction LR
+    REG["AX · BX · CX · DX"]
+    CTL["PC · IR · MAR · MDR · TMP · Z"]
+    ALU["ALU + ZF CF SF"]
+    UC["Unidad de control microprogramada<br/>27 señales + campo ALU"]
+    MMU["MMU"]
+  end
+  L1I["L1I · 8 B"]
+  L1D["L1D · 8 B"]
+  L2["L2 unificada · 32 B<br/>4 líneas × 8 B"]
+  RAM["RAM · 256 B<br/>8 marcos × 32 B"]
+  DISK["Virtual · 512 B<br/>16 páginas (disco)"]
+  IO["M7 · E/S mapeada<br/>teclado 8 B · LCD 8 B"]
+  CPU ---|buses externos| L1I
+  CPU --- L1D
+  L1I --- L2
+  L1D --- L2
+  L2 --- RAM
+  RAM ---|page fault · swap| DISK
+  RAM --- IO</pre>
+<pre class="mermaid" lang="en">flowchart TB
+  subgraph CPU["8-bit CPU · single core"]
+    direction LR
+    REG["AX · BX · CX · DX"]
+    CTL["PC · IR · MAR · MDR · TMP · Z"]
+    ALU["ALU + ZF CF SF"]
+    UC["Microprogrammed control unit<br/>27 signals + ALU field"]
+    MMU["MMU"]
+  end
+  L1I["L1I · 8 B"]
+  L1D["L1D · 8 B"]
+  L2["Unified L2 · 32 B<br/>4 lines × 8 B"]
+  RAM["RAM · 256 B<br/>8 frames × 32 B"]
+  DISK["Virtual · 512 B<br/>16 pages (disk)"]
+  IO["M7 · memory-mapped I/O<br/>keyboard 8 B · LCD 8 B"]
+  CPU ---|external buses| L1I
+  CPU --- L1D
+  L1I --- L2
+  L1D --- L2
+  L2 --- RAM
+  RAM ---|page fault · swap| DISK
+  RAM --- IO</pre>
+<pre class="mermaid" lang="es">flowchart TD
+  A["T0 · MAR ← PC<br/>En_PC, Ld_MAR"] --> B["T1 · MDR ← M[MAR] · PC ← PC + 1<br/>Mem_R, Inc_PC"]
+  B --> M{"MMU: ¿página presente?"}
+  M -- "no (P = 0)" --> PF["Page fault: FIFO / LRU<br/>swap-out si D = 1 · swap-in"]
+  PF --> M
+  M -- "sí" --> C{"¿Hit en L1I?"}
+  C -- "miss" --> L["L2 → (miss) RAM → L1I"]
+  C -- "hit" --> D["T2 · IR[15:8] ← MDR<br/>En_MDR, Ld_IRH"]
+  L --> D
+  D --> E["T3 · MAR ← PC<br/>T4 · MDR ← M[MAR] · PC ← PC + 1"]
+  E --> F["T5 · IR[7:0] ← MDR<br/>En_MDR, Ld_IRL · decodificar"]
+  F --> G["Ejecutar: micro-pasos del opcode<br/>(ROM de microcódigo)"]
+  G --> J{"¿HLT?"}
+  J -- "no" --> A
+  J -- "sí" --> K["CPU detenida"]</pre>
+<pre class="mermaid" lang="en">flowchart TD
+  A["T0 · MAR ← PC<br/>En_PC, Ld_MAR"] --> B["T1 · MDR ← M[MAR] · PC ← PC + 1<br/>Mem_R, Inc_PC"]
+  B --> M{"MMU: page present?"}
+  M -- "no (P = 0)" --> PF["Page fault: FIFO / LRU<br/>swap-out if D = 1 · swap-in"]
+  PF --> M
+  M -- "yes" --> C{"L1I hit?"}
+  C -- "miss" --> L["L2 → (miss) RAM → L1I"]
+  C -- "hit" --> D["T2 · IR[15:8] ← MDR<br/>En_MDR, Ld_IRH"]
+  L --> D
+  D --> E["T3 · MAR ← PC<br/>T4 · MDR ← M[MAR] · PC ← PC + 1"]
+  E --> F["T5 · IR[7:0] ← MDR<br/>En_MDR, Ld_IRL · decode"]
+  F --> G["Execute: opcode micro-steps<br/>(microcode ROM)"]
+  G --> J{"HLT?"}
+  J -- "no" --> A
+  J -- "yes" --> K["CPU halted"]</pre>
+    </div>
+
+    <h3 style="margin-top:44px"><span lang="es">La micro-palabra de control, bit a bit</span><span lang="en">The control word, bit by bit</span></h3>
+    <div class="two" style="margin-top:14px">
+      <div class="card">
+        <div class="ctl"><label for="mwsel" class="mono" style="font-size:14px"><span lang="es">Microprograma</span><span lang="en">Microprogram</span></label><select id="mwsel"></select><button class="btn" id="mwnext">▶ <span lang="es">Micro-paso</span><span lang="en">Micro-step</span></button></div>
+        <div class="cw" id="cw"></div>
+        <div class="vec" id="cwvec"></div>
+        <p id="cwtxt" style="margin:10px 0 4px"></p>
+        <p id="cwchk" style="margin:0;font-size:14px"></p>
+      </div>
+      <div class="formula"><span lang="es">CW = (b0, b1, …, b26) ∈ {0,1}²⁷  +  ALU ∈ {0…9} (4 bits)
+b0 = En_PC … b26 = HLT   ·   ALU: 0 PASS 1 ADD 2 SUB 3 AND 4 OR 5 XOR 6 INC 7 DEC 8 SHL 9 SHR
+Emisores del bus interno  E = {En_PC, En_MDR, En_IR, En_ALU, En_AX, En_BX, En_CX, En_DX}
+Regla de oro:  Σ e∈E  CW[e] ≤ 1   (en el bus de datos: MDR o En_KBD, uno solo)
+Valor del bus = salida del único emisor con En = 1;  si ninguno → Z (High-Z)
+Ld_X = 1  ⇒  X ← bus en el flanco del reloj ·  Inc_PC ⇒ PC ← PC + 1
+Mem_R / Mem_W / IO = líneas del bus de control (RD, WR, IO/M̄)</span><span lang="en">CW = (b0, b1, …, b26) ∈ {0,1}²⁷  +  ALU ∈ {0…9} (4 bits)
+b0 = En_PC … b26 = HLT   ·   ALU: 0 PASS 1 ADD 2 SUB 3 AND 4 OR 5 XOR 6 INC 7 DEC 8 SHL 9 SHR
+Internal-bus emitters  E = {En_PC, En_MDR, En_IR, En_ALU, En_AX, En_BX, En_CX, En_DX}
+Golden rule:  Σ e∈E  CW[e] ≤ 1   (on the data bus: MDR or En_KBD, only one)
+Bus value = output of the single emitter with En = 1;  if none → Z (High-Z)
+Ld_X = 1  ⇒  X ← bus on the clock edge ·  Inc_PC ⇒ PC ← PC + 1
+Mem_R / Mem_W / IO = control bus lines (RD, WR, IO/M̄)</span></div>
+    </div>
+    <div class="scroll" style="margin-top:20px">
+      <table class="stack" id="cwtab"><thead><tr><th>Bit</th><th lang="es">Señal</th><th lang="en">Signal</th><th lang="es">Tipo</th><th lang="en">Type</th><th lang="es">Función cuando vale 1</th><th lang="en">Function when 1</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ISA ===================== -->
+<style>.fmt{display:grid;grid-template-columns:5fr 2fr 1fr 8fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0;font:13px var(--mono)}
+.fmt div{padding:10px;border-right:1px solid var(--line);text-align:center}.fmt div:last-child{border-right:0}.fmt b{display:block;font-size:15px}
+.f0{background:color-mix(in srgb,var(--ctl) 16%,transparent)}.f1{background:color-mix(in srgb,var(--data) 16%,transparent)}.f2{background:color-mix(in srgb,var(--addr) 16%,transparent)}.f3{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+td.op{font:600 14px var(--mono);color:var(--acc);white-space:nowrap}td.hex{font:14px var(--mono);white-space:nowrap}.tbd{color:var(--mute)}</style>
+<section class="band" id="isa">
+  <div class="wrap">
+    <h2><span lang="es">Conjunto de instrucciones (ISA)</span><span lang="en">Instruction set (ISA)</span></h2>
+    <p class="lead"><span lang="es">30 instrucciones en formato fijo de 16 bits (2 bytes). Los registros se codifican con 2 bits (AX = 00, BX = 01, CX = 10, DX = 11) y la dirección virtual de 9 bits es A8 : byte 1. Ejemplo: MOV AX, [0x123] → 00011|00|1 = 0x19, 0x23.</span><span lang="en">30 instructions in a fixed 16-bit (2-byte) format. Registers are encoded in 2 bits (AX = 00, BX = 01, CX = 10, DX = 11) and the 9-bit virtual address is A8 : byte 1. Example: MOV AX, [0x123] → 00011|00|1 = 0x19, 0x23.</span></p>
+    <div class="fmt"><div class="f0"><b>opcode</b>bits 7–3 (0–31)</div><div class="f1"><b>R1</b>bits 2–1</div><div class="f2"><b>A8</b>1</div><div class="f3"><b lang="es">byte 1</b><b lang="en">byte 1</b><span lang="es">inmediato · dirección[7:0] · R2 en bits 1–0</span><span lang="en">immediate · address[7:0] · R2 in bits 1–0</span></div></div>
+    <div class="scroll">
+      <table class="stack" id="isatab"><thead><tr><th>Opcode</th><th lang="es">Instrucción</th><th lang="en">Instruction</th><th lang="es">Ejemplo</th><th lang="en">Example</th><th lang="es">Código máquina</th><th lang="en">Machine code</th><th lang="es">Efecto (RTL)</th><th lang="en">Effect (RTL)</th><th>Flags</th><th lang="es">Ciclos</th><th lang="en">Cycles</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p style="font-size:14px;color:var(--mute)" lang="es">Fuente: hoja ISA y ROM de microcódigo del simulador v1.1. Ciclos = 6 de búsqueda + pasos de ejecución. El opcode 0x1E no se usa.</p>
+    <p style="font-size:14px;color:var(--mute)" lang="en">Source: ISA sheet and microcode ROM of simulator v1.1. Cycles = 6 fetch + execute steps. Opcode 0x1E is unused.</p>
+    <div class="two">
+      <div class="card"><h3 lang="es">Modos de direccionamiento</h3><h3 lang="en">Addressing modes</h3>
+        <table style="margin-top:8px"><tbody>
+        <tr><td><b lang="es">Inmediato</b><b lang="en">Immediate</b></td><td><code>MOV CX, 2</code></td></tr>
+        <tr><td><b lang="es">Registro</b><b lang="en">Register</b></td><td><code>ADD AX, BX</code></td></tr>
+        <tr><td><b lang="es">Directo (memoria)</b><b lang="en">Direct (memory)</b></td><td><code>MOV AX, [0x060]</code></td></tr>
+        <tr><td><b lang="es">E/S mapeada</b><b lang="en">Memory-mapped I/O</b></td><td><code>OUT [LCD], AX</code> · <code>IN DX, [KBD]</code></td></tr>
+        <tr><td><b lang="es">Salto absoluto</b><b lang="en">Absolute jump</b></td><td><code>JNZ vuelta</code> · <code>LOOP vuelta</code></td></tr>
+        <tr><td><b lang="es">Implícito</b><b lang="en">Implied</b></td><td><code>NOP</code> · <code>HLT</code></td></tr></tbody></table></div>
+      <div class="card"><h3 lang="es">Sintaxis del ensamblador</h3><h3 lang="en">Assembler syntax</h3>
+<pre class="formula" style="margin-top:10px">inicio:  MOV CX, 3      ; <span lang="es">etiqueta y comentario</span><span lang="en">label and comment</span>
+         MOV AX, 0
+vuelta:  ADD AX, BX
+         LOOP vuelta    ; CX ← CX − 1, <span lang="es">salta si CX ≠ 0</span><span lang="en">jumps if CX ≠ 0</span>
+         MOV [res], AX
+         HLT            ; F8 00
+         ORG 0x060      ; <span lang="es">página 3</span><span lang="en">page 3</span>
+res:     DB 0           ; <span lang="es">dato</span><span lang="en">data</span>
+LIMITE   EQU 10         ; <span lang="es">constante</span><span lang="en">constant</span></pre>
+<p style="font-size:14px;color:var(--mute);margin:8px 0 0" lang="es">Operandos: decimal (42), hexadecimal (0x2A o 2Ah), binario (0b101010), carácter ('A'), etiqueta y etiqueta+n. Directivas: ORG, DB v1, v2, "texto" y EQU. La etiqueta inicio: fija el PC inicial.</p><p style="font-size:14px;color:var(--mute);margin:8px 0 0" lang="en">Operands: decimal (42), hexadecimal (0x2A or 2Ah), binary (0b101010), character ('A'), label and label+n. Directives: ORG, DB v1, v2, "text" and EQU. The inicio: label sets the initial PC.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MEMORIA ===================== -->
+<style>.strip{display:grid;gap:3px;margin:6px 0 14px}.strip.v{grid-template-columns:repeat(16,minmax(0,1fr))}.strip.f{grid-template-columns:repeat(8,minmax(0,1fr))}
+.strip span{font:11px var(--mono);text-align:center;padding:8px 0;border-radius:4px;background:var(--bg2);border:1px solid var(--line);color:var(--mute)}
+.strip span.io{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--ink)}.strip span.hl{background:var(--acc);color:light-dark(#fff,#04140c);border-color:var(--acc)}
+.res{font:15px/1.8 var(--mono)}</style>
+<section class="band alt" id="memoria">
+  <div class="wrap">
+    <h2><span lang="es">Memoria física, virtual y fallo de página</span><span lang="en">Physical and virtual memory, page fault</span></h2>
+    <p class="lead"><span lang="es">El programa vive en un espacio virtual de 512 B; solo las páginas que se usan suben a la RAM. La MMU traduce cada dirección y, si la página no está, se produce un fallo de página.</span><span lang="en">The program lives in a 512 B virtual space; only the pages in use are brought into RAM. The MMU translates every address and, if the page is missing, a page fault occurs.</span></p>
+    <div class="two">
+      <div class="card">
+        <h3 lang="es">Traductor de direcciones</h3><h3 lang="en">Address translator</h3>
+        <div class="ctl" style="margin-top:10px"><label class="mono" for="va">VA = 0x</label><input id="va" value="060" maxlength="3" style="width:110px;text-transform:uppercase" aria-label="Dirección virtual"><button class="btn" data-va="002">002</button><button class="btn" data-va="0A0">0A0</button><button class="btn" data-va="160">160</button><button class="btn" data-va="1E8">1E8</button></div>
+        <div style="margin-top:14px;font-size:13px;color:var(--mute)"><span lang="es">Espacio virtual · 16 páginas × 32 B</span><span lang="en">Virtual space · 16 pages × 32 B</span></div>
+        <div class="strip v" id="vstrip"></div>
+        <div style="font-size:13px;color:var(--mute)"><span lang="es">RAM física · 8 marcos × 32 B (M7 = E/S)</span><span lang="en">Physical RAM · 8 frames × 32 B (M7 = I/O)</span></div>
+        <div class="strip f" id="fstrip"></div>
+        <div class="res" id="vares"></div>
+      </div>
+<pre class="mermaid" lang="es">sequenceDiagram
+  participant CPU
+  participant MMU
+  participant TM as Tabla de marcos
+  participant RAM
+  participant D as Disco (swap)
+  CPU->>MMU: dirección virtual VA
+  MMU->>TM: VPN = VA ÷ 32
+  alt P = 1
+    TM-->>MMU: marco (PFN)
+  else P = 0 · page fault
+    TM-->>CPU: se detiene el reloj
+    Note over TM,RAM: marco libre o víctima por FIFO / LRU
+    RAM->>D: swap-out solo si D = 1
+    D->>RAM: swap-in de la página (32 B)
+    TM-->>MMU: P = 1, PFN actualizado
+  end
+  MMU->>RAM: PA = PFN × 32 + desplazamiento
+  RAM-->>CPU: dato por L2 y L1D</pre>
+<pre class="mermaid" lang="en">sequenceDiagram
+  participant CPU
+  participant MMU
+  participant PT as Page table
+  participant RAM
+  participant D as Disk (swap)
+  CPU->>MMU: virtual address VA
+  MMU->>PT: VPN = VA ÷ 32
+  alt P = 1
+    PT-->>MMU: frame (PFN)
+  else P = 0 · page fault
+    PT-->>CPU: clock is halted
+    Note over PT,RAM: free frame or victim by FIFO / LRU
+    RAM->>D: swap-out only if D = 1
+    D->>RAM: swap-in of the page (32 B)
+    PT-->>MMU: P = 1, PFN updated
+  end
+  MMU->>RAM: PA = PFN × 32 + offset
+  RAM-->>CPU: data through L2 and L1D</pre>
+    </div>
+    <div class="two">
+      <div class="card"><h3 lang="es">Mapa de memoria</h3><h3 lang="en">Memory map</h3>
+        <table class="stack" style="margin-top:8px"><thead><tr><th lang="es">Espacio</th><th lang="en">Space</th><th lang="es">Rango</th><th lang="en">Range</th><th lang="es">Contenido</th><th lang="en">Content</th></tr></thead><tbody>
+        <tr><td lang="es">Virtual (swap)</td><td lang="en">Virtual (swap)</td><td class="hex">0x000–0x1DF</td><td lang="es">Páginas 0–14: código y datos, paginadas por demanda</td><td lang="en">Pages 0–14: code and data, demand-paged</td></tr>
+        <tr><td lang="es">Virtual, página 15</td><td lang="en">Virtual, page 15</td><td class="hex">0x1E0–0x1FF</td><td lang="es">E/S mapeada, fija en el marco 7, no cacheable · KBD = 0x1E0 · LCD = 0x1E8</td><td lang="en">Memory-mapped I/O, fixed in frame 7, non-cacheable · KBD = 0x1E0 · LCD = 0x1E8</td></tr>
+        <tr><td lang="es">Física (RAM)</td><td lang="en">Physical (RAM)</td><td class="hex">0x00–0xDF</td><td lang="es">Marcos M0–M6, para paginación (FIFO / LRU)</td><td lang="en">Frames M0–M6, for paging (FIFO / LRU)</td></tr>
+        <tr><td lang="es">Física, M7</td><td lang="en">Physical, M7</td><td class="hex">0xE0–0xE7</td><td lang="es">Cola circular del teclado (8 B)</td><td lang="en">Keyboard ring buffer (8 B)</td></tr>
+        <tr><td lang="es">Física, M7</td><td lang="en">Physical, M7</td><td class="hex">0xE8–0xEF</td><td lang="es">Buffer de video del LCD 8×1 (8 B)</td><td lang="en">8×1 LCD video buffer (8 B)</td></tr>
+        <tr><td lang="es">Física, M7</td><td lang="en">Physical, M7</td><td class="hex">0xF0–0xF2</td><td lang="es">Head, Tail y Cantidad de la cola del teclado</td><td lang="en">Head, Tail and Count of the keyboard queue</td></tr></tbody></table></div>
+      <div class="card"><h3 lang="es">Tabla de marcos y reemplazo</h3><h3 lang="en">Page table and replacement</h3>
+        <p lang="es">Cada una de las 16 entradas guarda <b>VPN</b>, bit <b>P</b> (presente), <b>PFN</b> (marco), bit <b>D</b> (dirty, modificada) y bit <b>R</b> (referencia).</p>
+        <p lang="en">Each of the 16 entries stores the <b>VPN</b>, the <b>P</b> bit (present), the <b>PFN</b> (frame), the <b>D</b> bit (dirty) and the <b>R</b> bit (referenced).</p>
+        <p lang="es"><b>FIFO</b> saca la página que entró primero; <b>LRU</b> saca la que se usó hace más tiempo. Si la víctima tiene D = 1 se escribe en disco (swap-out) antes de traer la nueva (swap-in) y se invalidan sus líneas de caché.</p>
+        <p lang="en"><b>FIFO</b> evicts the page that came in first; <b>LRU</b> evicts the least recently used one. If the victim has D = 1 it is written to disk (swap-out) before the new page is brought in (swap-in), and its cache lines are invalidated.</p>
+        <p class="formula" style="margin:0">VPN = VA ÷ 32 · offset = VA mod 32 · PA = PFN × 32 + offset</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MANUAL ===================== -->
+<style>.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);font:600 16px var(--head);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--acc2);color:var(--acc);border:1px solid var(--acc)}
+.steps b{font-weight:600}.kbd{font:13px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg2)}
+.prog{font-size:14px}.prog td:first-child{font:600 14px var(--mono);color:var(--acc)}</style>
+<section class="band" id="manual">
+  <div class="wrap">
+    <h2><span lang="es">Manual de instalación y operación</span><span lang="en">Installation and operation manual</span></h2>
+    <div class="two">
+      <div>
+        <h3 style="margin-bottom:14px" lang="es">Instalación</h3><h3 style="margin-bottom:14px" lang="en">Installation</h3>
+        <ol class="steps">
+          <li><div lang="es">Instale <b>LibreOffice 7.x</b> o superior.</div><div lang="en">Install <b>LibreOffice 7.x</b> or newer.</div></li>
+          <li><div lang="es">Vaya a <span class="kbd">Herramientas › Opciones › LibreOffice › Seguridad › Seguridad de macros</span> y elija <b>Media</b>.</div><div lang="en">Go to <span class="kbd">Tools › Options › LibreOffice › Security › Macro Security</span> and choose <b>Medium</b>.</div></li>
+          <li><div lang="es"><a data-link="simulador" href="">Descargue el simulador</a> (.ods), ábralo y pulse <b>Habilitar macros</b>.</div><div lang="en"><a data-link="simulador" href="">Download the simulator</a> (.ods), open it and click <b>Enable macros</b>.</div></li>
+          <li><div lang="es">Use las pestañas: Panel, Programas, Memoria, Guía, ISA, Microcódigo, Catálogo, Estado y Bitácora.</div><div lang="en">Use the tabs: Panel, Programs, Memory, Guide, ISA, Microcode, Catalog, State and Log.</div></li>
+        </ol>
+        <h3 style="margin:28px 0 14px" lang="es">Operación</h3><h3 style="margin:28px 0 14px" lang="en">Operation</h3>
+        <ol class="steps">
+          <li><div lang="es">En <b>Programas</b>, escriba el número del catálogo y pulse <b>Abrir en el editor</b>.</div><div lang="en">In <b>Programs</b>, type the catalog number and click <b>Open in editor</b>.</div></li>
+          <li><div lang="es">Pulse <b>Verificar sintaxis</b>: cada línea muestra ✓ o el error. Luego <b>Ensamblar y cargar en memoria</b>.</div><div lang="en">Click <b>Check syntax</b>: each line shows ✓ or the error. Then <b>Assemble and load into memory</b>.</div></li>
+          <li><div lang="es">En el <b>Panel</b>, use <b>Micro-paso</b>, <b>Instrucción</b>, <b>Run</b>, <b>Pausa</b>, la <b>velocidad</b> en ms y <b>Reset</b>.</div><div lang="en">On the <b>Panel</b>, use <b>Micro-step</b>, <b>Instruction</b>, <b>Run</b>, <b>Pause</b>, the <b>speed</b> in ms and <b>Reset</b>.</div></li>
+          <li><div lang="es">Observe la micro-palabra, los buffers (1 · 0 · Z), Hit/Miss, la tabla de marcos y el LCD.</div><div lang="en">Watch the control word, the buffers (1 · 0 · Z), hit/miss, the page table and the LCD.</div></li>
+          <li><div lang="es"><b>CRUD:</b> <b>+ Nuevo programa</b> crea uno vacío; <b>Guardar editor en catálogo</b> lo guarda; <b>Borrar del catálogo</b> pide confirmación; <b>Ensamblar y EJECUTAR</b> lo corre.</div><div lang="en"><b>CRUD:</b> <b>+ New program</b> creates an empty one; <b>Save editor to catalog</b> stores it; <b>Delete from catalog</b> asks for confirmation; <b>Assemble and RUN</b> runs it.</div></li>
+        </ol>
+      </div>
+      <div>
+        <figure class="shot"><img src="assets/screens/editor-chapala.jpg" alt="Editor con un programa que escribe CHAPALA en el LCD, ensamblado sin errores" loading="lazy"><figcaption lang="es">Programa propio en el espacio 10: escribe CHAPALA en el LCD (30 bytes, sin errores).</figcaption><figcaption lang="en">A custom program in slot 10: it writes CHAPALA on the LCD (30 bytes, no errors).</figcaption></figure>
+        <h3 style="margin:24px 0 8px" lang="es">Catálogo de programas</h3><h3 style="margin:24px 0 8px" lang="en">Program catalog</h3>
+        <table class="prog"><tbody>
+          <tr><td>1</td><td lang="es">Aritmética con bucles: A × B por sumas sucesivas</td><td lang="en">Arithmetic with loops: A × B by repeated addition</td></tr>
+          <tr><td>2</td><td lang="es">Teclado con eco en LCD (IN con espera activa)</td><td lang="en">Keyboard echo on LCD (IN with busy wait)</td></tr>
+          <tr><td>3</td><td lang="es">Accesos dispersos: fallos de página</td><td lang="en">Scattered accesses: page faults</td></tr>
+          <tr><td>4</td><td lang="es">Saludo en LCD (HOLA)</td><td lang="en">LCD greeting (HOLA)</td></tr>
+          <tr><td>5</td><td lang="es">Ejercicio caché L1I, L1D y L2</td><td lang="en">Cache exercise L1I, L1D and L2</td></tr>
+          <tr><td>6</td><td lang="es">Ejercicio swap: dirty, swap-out y swap-in</td><td lang="en">Swap exercise: dirty, swap-out and swap-in</td></tr>
+          <tr><td>7</td><td lang="es">Ejercicio buses tri-estado</td><td lang="en">Tri-state bus exercise</td></tr>
+          <tr><td>8</td><td lang="es">Ejercicio entrada / salida</td><td lang="en">Input / output exercise</td></tr>
+          <tr><td>9</td><td lang="es">Cuenta regresiva (DEC / JNZ)</td><td lang="en">Countdown (DEC / JNZ)</td></tr>
+          <tr><td>10</td><td lang="es">Espacio libre para un programa propio</td><td lang="en">Free slot for your own program</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VIDEOS ===================== -->
+<style>.pairs{display:grid;gap:14px;margin-top:26px}
+.pair{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pair .ax b{font:600 13px var(--head);color:var(--acc);display:block}.pair .ax h3{font-size:18px;margin-top:4px}
+.vc{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.vc:hover{border-color:var(--acc)}
+.th{aspect-ratio:16/9;border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--data) 45%,#0a1020),#0a1020)}
+.th.p{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 40%,#0a1020),#0a1020)}
+.th i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#fff;color:#0a1020;display:grid;place-items:center;font-size:13px}
+.th em{position:absolute;right:5px;bottom:4px;font:600 11px var(--mono);color:#fff;font-style:normal;background:#0009;padding:1px 5px;border-radius:4px}
+.vc small{display:block;color:var(--mute);font-size:12px}.vc strong{font-weight:600;font-size:15px;line-height:1.3;display:block;margin:2px 0}
+.cc{font:600 11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mute)}
+@media(max-width:900px){.pair{grid-template-columns:1fr}}
+dialog{border:0;border-radius:14px;padding:0;width:min(960px,94vw);background:var(--panel);color:var(--ink)}dialog::backdrop{background:#000b}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dlg-b{position:relative;background:#000;aspect-ratio:16/9}.dlg-b video{width:100%;height:100%;display:block}
+video::cue{background:rgba(0,0,0,.72);color:#fff;font-family:Inter,system-ui,sans-serif}video::cue(.fix){color:#ffd74f}
+.miss{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#dfe8f5;padding:24px;background:linear-gradient(135deg,#0f2747,#0a1020)}.miss.on{display:grid}</style>
+<section class="band alt" id="videos">
+  <div class="wrap">
+    <h2><span lang="es">Biblioteca de 16 cápsulas</span><span lang="en">Library of 16 video capsules</span></h2>
+    <p class="lead"><span lang="es">Ocho pares temáticos: un video teórico y uno práctico en el simulador o en código. Cada video dura como máximo 5 minutos y tiene subtítulos CC en español e inglés; el botón CC del reproductor cambia el idioma.</span><span lang="en">Eight topic pairs: one theory video and one hands-on video in the simulator or in code. Each video is at most 5 minutes long and has CC subtitles in Spanish and English; the player's CC button switches the language.</span></p>
+    <p style="font-size:14px;color:var(--mute);margin:10px 0 0"><span lang="es">En los subtítulos, el texto en amarillo corrige o precisa lo que se dice en el audio.</span><span lang="en">In the subtitles, yellow text corrects or clarifies what is said in the audio.</span></p>
+    <div class="pairs" id="pairs"></div>
+  </div>
+  <dialog id="dlg" aria-labelledby="dlgt">
+    <div class="dlg-h"><b id="dlgt"></b><button class="btn" id="dlgx" aria-label="Cerrar">✕</button></div>
+    <div class="dlg-b"><video id="vid" controls playsinline preload="metadata"></video>
+      <div class="miss" id="miss"><div><b style="font-size:18px" lang="es">El video se publicará en este espacio</b><b style="font-size:18px" lang="en">The video will be published here</b><p style="margin:8px 0 0;opacity:.8" class="mono" id="misspath"></p></div></div></div>
+  </dialog>
+</section>
+
+<!-- ===================== CUÁNTICA ===================== -->
+<style>.q h3{margin-bottom:8px}.ket{font:600 clamp(20px,3vw,28px) var(--mono);color:var(--acc)}
+.code{position:relative}.code pre{margin:0;font:13.5px/1.6 var(--mono);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;padding-top:44px}
+.code .copy{position:absolute;top:8px;right:8px;min-height:36px;padding:6px 12px}
+.code .k{color:var(--data)}.code .c{color:var(--mute)}
+.hist{display:grid;gap:8px;margin-top:12px}.hb{display:grid;grid-template-columns:36px minmax(0,1fr) 120px;gap:10px;align-items:center;font:13px var(--mono)}
+.hb i{display:block;height:22px;background:var(--bg2);border:1px solid var(--line);border-radius:5px;overflow:hidden}.hb i b{display:block;height:100%;width:0;background:var(--warn);transition:width .5s}
+.hb span:last-child{text-align:right;white-space:nowrap}</style>
+<section class="band" id="cuantica">
+  <div class="wrap q">
+    <h2><span lang="es">Computación cuántica: teoría, hardware y Qiskit</span><span lang="en">Quantum computing: theory, hardware and Qiskit</span></h2>
+    <p class="lead"><span lang="es">Del bit al qubit: el mismo recorrido que en el simulador, ahora con superposición, entrelazamiento y un refrigerador de dilución a 15 mK.</span><span lang="en">From bit to qubit: the same journey as in the simulator, now with superposition, entanglement and a dilution refrigerator at 15 mK.</span></p>
+    <div class="grid" style="margin-top:26px">
+      <div class="card"><h3>Qubit</h3><div class="ket">|ψ⟩ = α|0⟩ + β|1⟩</div><p lang="es">Con |α|² + |β|² = 1. Todos sus estados son puntos de la esfera de Bloch; medir da 0 con probabilidad |α|² y 1 con |β|², y destruye la superposición.</p><p lang="en">With |α|² + |β|² = 1. All its states are points on the Bloch sphere; measuring gives 0 with probability |α|² and 1 with |β|², and destroys the superposition.</p></div>
+      <div class="card"><h3 lang="es">Superposición</h3><h3 lang="en">Superposition</h3><div class="ket">2ⁿ</div><p lang="es">n qubits describen 2ⁿ amplitudes a la vez: 300 qubits ≈ 2 × 10⁹⁰ amplitudes, más que átomos en el universo observable (~10⁸⁰). Al medir sale un solo resultado.</p><p lang="en">n qubits describe 2ⁿ amplitudes at once: 300 qubits ≈ 2 × 10⁹⁰ amplitudes, more than atoms in the observable universe (~10⁸⁰). Measuring yields a single result.</p></div>
+      <div class="card"><h3 lang="es">Entrelazamiento</h3><h3 lang="en">Entanglement</h3><div class="ket">|Φ⁺⟩ = (|00⟩ + |11⟩)/√2</div><p lang="es">Con H y CNOT dos qubits quedan ligados: cada uno es aleatorio, pero al medirlos siempre coinciden.</p><p lang="en">With H and CNOT two qubits become linked: each one is random, but when measured they always agree.</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3 lang="es">Compuertas unitarias (reversibles)</h3><h3 lang="en">Unitary (reversible) gates</h3>
+        <table class="stack" style="margin-top:6px"><thead><tr><th lang="es">Compuerta</th><th lang="en">Gate</th><th lang="es">Matriz</th><th lang="en">Matrix</th><th lang="es">Efecto</th><th lang="en">Effect</th></tr></thead><tbody>
+        <tr><td><b>X</b> (Pauli)</td><td class="mono">[[0,1],[1,0]]</td><td lang="es">NOT: |0⟩ ↔ |1⟩, giro de 180° en X</td><td lang="en">NOT: |0⟩ ↔ |1⟩, 180° turn about X</td></tr>
+        <tr><td><b>Y</b> (Pauli)</td><td class="mono">[[0,−i],[i,0]]</td><td lang="es">giro de 180° en Y</td><td lang="en">180° turn about Y</td></tr>
+        <tr><td><b>Z</b> (Pauli)</td><td class="mono">[[1,0],[0,−1]]</td><td lang="es">invierte la fase de |1⟩</td><td lang="en">flips the phase of |1⟩</td></tr>
+        <tr><td><b>H</b></td><td class="mono">1/√2 [[1,1],[1,−1]]</td><td lang="es">crea la superposición |+⟩</td><td lang="en">creates the |+⟩ superposition</td></tr>
+        <tr><td><b>S</b> · <b>T</b></td><td class="mono">diag(1,i) · diag(1,e^{iπ/4})</td><td lang="es">giros de fase de 90° y 45°</td><td lang="en">90° and 45° phase turns</td></tr>
+        <tr><td><b>CNOT</b></td><td class="mono">4 × 4</td><td lang="es">invierte el objetivo si el control es 1</td><td lang="en">flips the target if the control is 1</td></tr></tbody></table>
+        <p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="es">Toda compuerta es reversible (U†U = I); la medición no lo es.</p><p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="en">Every gate is reversible (U†U = I); measurement is not.</p></div>
+      <div class="card"><h3 lang="es">Hardware: transmón vs ion atrapado</h3><h3 lang="en">Hardware: transmon vs trapped ion</h3>
+        <table class="stack" style="margin-top:6px"><thead><tr><th></th><th lang="es">Transmón (superconductor)</th><th lang="en">Transmon (superconducting)</th><th lang="es">Ion atrapado</th><th lang="en">Trapped ion</th></tr></thead><tbody>
+        <tr><td>T₁</td><td>≈ 157 µs (IBM Torino)</td><td>≈ 100 s (IonQ Aria-1)</td></tr>
+        <tr><td lang="es">Compuerta de 2 qubits</td><td lang="en">2-qubit gate</td><td>≈ 0,1 µs</td><td>≈ 600 µs</td></tr>
+        <tr><td lang="es">Conectividad</td><td lang="en">Connectivity</td><td lang="es">vecinos en el chip</td><td lang="en">chip neighbours</td><td lang="es">todos con todos</td><td lang="en">all-to-all</td></tr>
+        <tr><td lang="es">Entorno</td><td lang="en">Environment</td><td lang="es">10–15 mK en refrigerador de dilución</td><td lang="en">10–15 mK in a dilution refrigerator</td><td lang="es">vacío y láseres</td><td lang="en">vacuum and lasers</td></tr></tbody></table>
+        <p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="es">T₁: tiempo en que el qubit pierde su energía. T₂ ≤ 2·T₁: tiempo en que pierde la fase. Ese deterioro se llama decoherencia.</p><p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="en">T₁: time for the qubit to lose its energy. T₂ ≤ 2·T₁: time to lose its phase. That loss is called decoherence.</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3 lang="es">Criogenia por dilución</h3><h3 lang="en">Dilution cryogenics</h3>
+        <table style="margin-top:6px"><tbody><tr><td class="hex">300 K</td><td lang="es">laboratorio</td><td lang="en">lab</td></tr><tr><td class="hex">≈ 50 K</td><td lang="es">primer plato (pulse tube)</td><td lang="en">first plate (pulse tube)</td></tr><tr><td class="hex">4 K</td><td lang="es">−269 °C</td><td lang="en">−269 °C</td></tr><tr><td class="hex">≈ 0,8 K</td><td lang="es">still</td><td lang="en">still</td></tr><tr><td class="hex">≈ 100 mK</td><td lang="es">plato frío</td><td lang="en">cold plate</td></tr><tr><td class="hex">10–15 mK</td><td lang="es">cámara de mezcla y chip</td><td lang="en">mixing chamber and chip</td></tr></tbody></table>
+        <p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="es">Un fotón de microondas de 5 GHz equivale a h·f/k_B ≈ 0,24 K: el chip debe estar mucho más frío para que el calor no altere los qubits.</p><p style="font-size:14px;color:var(--mute);margin-bottom:0" lang="en">A 5 GHz microwave photon equals h·f/k_B ≈ 0.24 K: the chip must be far colder so heat does not disturb the qubits.</p></div>
+<pre class="mermaid" lang="es">flowchart LR
+  H["CPU host clásica<br/>Python + Qiskit"] -->|circuito compilado| C["Electrónica de control<br/>pulsos de microondas"]
+  C -->|cables coaxiales| Q["QPU · transmones<br/>10–15 mK"]
+  Q -->|lectura| R["Amplificación<br/>y digitalización"]
+  R -->|conteos 00 · 11| H</pre>
+<pre class="mermaid" lang="en">flowchart LR
+  H["Classical host CPU<br/>Python + Qiskit"] -->|compiled circuit| C["Control electronics<br/>microwave pulses"]
+  C -->|coaxial lines| Q["QPU · transmons<br/>10–15 mK"]
+  Q -->|readout| R["Amplification<br/>and digitization"]
+  R -->|counts 00 · 11| H</pre>
+    </div>
+    <div class="card" style="margin-top:20px"><h3 lang="es">Von Neumann frente a computación cuántica</h3><h3 lang="en">Von Neumann vs quantum computing</h3>
+      <table class="stack" style="margin-top:6px"><thead><tr><th></th><th lang="es">Nuestro simulador (Von Neumann)</th><th lang="en">Our simulator (Von Neumann)</th><th lang="es">Computador cuántico</th><th lang="en">Quantum computer</th></tr></thead><tbody>
+      <tr><td lang="es">Unidad</td><td lang="en">Unit</td><td lang="es">bit: 0 o 1</td><td lang="en">bit: 0 or 1</td><td lang="es">qubit: α|0⟩ + β|1⟩</td><td lang="en">qubit: α|0⟩ + β|1⟩</td></tr>
+      <tr><td lang="es">Operaciones</td><td lang="en">Operations</td><td lang="es">micro-palabra sobre buses</td><td lang="en">control word over buses</td><td lang="es">pulsos de microondas (compuertas)</td><td lang="en">microwave pulses (gates)</td></tr>
+      <tr><td lang="es">Lectura</td><td lang="en">Reading</td><td lang="es">no destruye el dato</td><td lang="en">does not destroy the data</td><td lang="es">medir colapsa el estado</td><td lang="en">measuring collapses the state</td></tr>
+      <tr><td lang="es">Resultado</td><td lang="en">Result</td><td lang="es">determinista</td><td lang="en">deterministic</td><td lang="es">probabilístico (muchas ejecuciones)</td><td lang="en">probabilistic (many shots)</td></tr>
+      <tr><td lang="es">Temperatura</td><td lang="en">Temperature</td><td lang="es">ambiente</td><td lang="en">room</td><td>10–15 mK</td></tr></tbody></table></div>
+
+    <div class="two">
+      <div class="code"><button class="btn copy" data-copy="qcode"><span lang="es">Copiar</span><span lang="en">Copy</span></button>
+<pre id="qcode"><span class="k">from</span> qiskit <span class="k">import</span> QuantumCircuit
+<span class="k">from</span> qiskit_aer <span class="k">import</span> AerSimulator
+
+qc = QuantumCircuit(2, 2)
+qc.h(0)                      <span class="c"># superposición en q0</span>
+qc.cx(0, 1)                  <span class="c"># CNOT: entrelaza q0 y q1</span>
+qc.barrier()
+qc.measure([0, 1], [0, 1])
+
+sim = AerSimulator()
+res = sim.run(qc, shots=1024).result()
+counts = res.get_counts()
+print(counts)                <span class="c"># {'00': ~512, '11': ~512}</span>
+print(qc.draw('text'))</pre></div>
+      <div class="card"><h3 lang="es">Estado de Bell: 1024 shots</h3><h3 lang="en">Bell state: 1024 shots</h3>
+<pre class="formula" style="margin:8px 0">     ┌───┐      ░ ┌─┐
+q_0: ┤ H ├──■───░─┤M├───
+     └───┘┌─┴─┐ ░ └╥┘┌─┐
+q_1: ─────┤ X ├─░──╫─┤M├
+          └───┘ ░  ║ └╥┘
+c: 2/══════════════╩══╩═
+                   0  1</pre>
+        <button class="btn pri" id="qrun">▶ <span lang="es">Simular 1024 shots</span><span lang="en">Simulate 1024 shots</span></button>
+        <div class="hist" id="qhist"></div>
+        <p style="font-size:13px;color:var(--mute);margin-bottom:0" lang="es">Este botón reproduce aquí el modelo teórico (P(00) = P(11) = 50 %, P(01) = P(10) = 0 %). El script real se ejecuta con Qiskit y AerSimulator.</p><p style="font-size:13px;color:var(--mute);margin-bottom:0" lang="en">This button reproduces the theoretical model here (P(00) = P(11) = 50%, P(01) = P(10) = 0%). The real script runs with Qiskit and AerSimulator.</p></div>
+    </div>
+    <p style="margin-top:20px"><a class="btn" data-link="slidesQ" href=""><span lang="es">Abrir la presentación 3D de computación cuántica</span><span lang="en">Open the 3D quantum computing presentation</span></a></p>
+  </div>
+</section>
+
+<!-- ===================== KANBAN Y GITFLOW ===================== -->
+<style>.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.kb div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+.kb b{display:block;font:600 14px var(--head)}.kb small{color:var(--mute)}@media(max-width:700px){.kb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.br{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.br code{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:13px;background:var(--bg2)}</style>
+<section class="band alt" id="metodologia">
+  <div class="wrap">
+    <h2><span lang="es">Metodologías ágiles: Kanban y Gitflow</span><span lang="en">Agile methods: Kanban and Gitflow</span></h2>
+    <div class="two">
+      <div class="card"><h3>Kanban</h3>
+        <p lang="es">Trabajo visible en un tablero de GitHub Projects. Cada historia de usuario se divide en tareas técnicas con criterios de aceptación y un responsable. Un límite WIP evita abrir más tareas de las que se pueden terminar, y el <b>lead time</b> mide cuánto tarda una tarjeta desde que entra hasta que se termina.</p>
+        <p lang="en">Work is visible on a GitHub Projects board. Every user story is split into technical tasks with acceptance criteria and an owner. A WIP limit prevents opening more tasks than can be finished, and the <b>lead time</b> measures how long a card takes from entry to done.</p>
+        <div class="kb"><div><b>Backlog</b></div><div><b lang="es">Por hacer</b><b lang="en">To do</b></div><div><b lang="es">En curso</b><b lang="en">In progress</b><small>WIP ≤ 2</small></div><div><b lang="es">Revisión</b><b lang="en">Review</b><small>PR</small></div><div><b lang="es">Hecho</b><b lang="en">Done</b></div></div>
+        <p style="margin-bottom:0"><a class="btn" data-link="kanban" href=""><span lang="es">Ver nuestro tablero Kanban</span><span lang="en">See our Kanban board</span></a></p></div>
+      <div class="card"><h3>Gitflow</h3>
+        <p lang="es"><code>main</code> guarda las versiones entregadas, <code>develop</code> integra el trabajo y cada integrante abre ramas <code>feature/&lt;apellido&gt;/&lt;tema&gt;</code>. Todo entra por Pull Request con revisión y commits semánticos (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, <code>test:</code>).</p>
+        <p lang="en"><code>main</code> holds delivered versions, <code>develop</code> integrates work and each member opens <code>feature/&lt;surname&gt;/&lt;topic&gt;</code> branches. Everything goes in through a reviewed Pull Request with semantic commits (<code>feat:</code>, <code>fix:</code>, <code>docs:</code>, <code>test:</code>).</p>
+        <div class="br"><code>feature/cartagena/registers-alu</code><code>feature/cartagena/isa</code><code>feature/cartagena/assembler</code><code>feature/cartagena/control-word</code><code>feature/cartagena/bus-animation</code><code>feature/avila/cache-l1</code><code>feature/avila/cache-l2</code><code>feature/avila/mmu</code><code>feature/avila/page-fault-swap</code><code>feature/avila/keyboard</code><code>feature/avila/lcd</code><code>feature/avila/tests</code></div>
+<pre class="mermaid" style="margin-top:14px">gitGraph
+  commit id: "init"
+  branch develop
+  checkout develop
+  branch cartagena-isa
+  checkout cartagena-isa
+  commit id: "feat: ISA"
+  checkout develop
+  merge cartagena-isa
+  branch avila-mmu
+  checkout avila-mmu
+  commit id: "feat: MMU"
+  checkout develop
+  merge avila-mmu
+  checkout main
+  merge develop tag: "v2.0"</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EQUIPO ===================== -->
+<style>.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:26px}
+.mem{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.av{width:110px;aspect-ratio:3/4;border-radius:12px;background:var(--acc2);border:1px solid var(--acc);display:grid;place-items:center;font:600 34px var(--head);color:var(--acc);overflow:hidden;position:relative}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mem .role{color:var(--acc);font-weight:600;font-size:14px;margin:4px 0 8px}.mem p{margin:0 0 8px;font-size:15px}.bio{color:var(--mute);font-style:italic}
+.tm-id{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tm-id img{width:150px;image-rendering:pixelated}</style>
+<section class="band" id="equipo">
+  <div class="wrap">
+    <div class="tm-id"><img src="assets/logo-chapala.png" alt="Logo de Chapala Butchery: un cerdo cyborg con un brazo robótico y un chip"><div><h2><span lang="es">Equipo Chapala Butchery</span><span lang="en">Team Chapala Butchery</span></h2><p class="lead" style="margin-top:8px"><span lang="es">Nuestro logo es un cerdo cyborg con un brazo robótico y un chip: la carnicería «Chapala» convertida en laboratorio de hardware.</span><span lang="en">Our logo is a cyborg pig with a robotic arm and a chip: the "Chapala" butcher shop turned into a hardware lab.</span></p></div></div>
+    <div class="team">
+      <div class="card mem"><div class="av">JC<img src="assets/team/josue-cartagena.jpg" alt="Josué Cartagena" onerror="this.remove()"></div><div><h3>Josué Cartagena</h3>
+        <div class="role" lang="es">CPU, ISA y unidad de control</div><div class="role" lang="en">CPU, ISA and control unit</div>
+        <p lang="es">Registros y ALU, conjunto de instrucciones y ensamblador, micro-palabra de control, animación de buses, panel de control y editor de programas.</p><p lang="en">Registers and ALU, instruction set and assembler, control word, bus animation, control panel and program editor.</p>
+        <p class="bio" lang="es">Bio profesional: pendiente.</p><p class="bio" lang="en">Professional bio: pending.</p>
+        <a href="https://github.com/JosueCartagena">github.com/JosueCartagena</a></div></div>
+      <div class="card mem"><div class="av">JA<img src="assets/team/jussel-avila.jpg" alt="Jussel Avila" onerror="this.remove()"></div><div><h3>Jussel Avila</h3>
+        <div class="role" lang="es">Jerarquía de memoria y E/S</div><div class="role" lang="en">Memory hierarchy and I/O</div>
+        <p lang="es">Cachés L1 y L2, MMU, fallos de página y swap, teclado y LCD, documentación, pruebas e identidad visual.</p><p lang="en">L1 and L2 caches, MMU, page faults and swap, keyboard and LCD, documentation, testing and visual identity.</p>
+        <p class="bio" lang="es">Bio profesional: pendiente.</p><p class="bio" lang="en">Professional bio: pending.</p>
+        <a href="https://github.com/JusselAvila">github.com/JusselAvila</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RECURSOS ===================== -->
+<style>.res-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:24px}
+.rl{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink);min-height:44px}
+.rl:hover{border-color:var(--acc)}.rl b{font:600 17px var(--head)}.rl small{color:var(--mute)}.rl .st{font:12px var(--mono);color:var(--warn)}</style>
+<section class="band alt" id="recursos">
+  <div class="wrap">
+    <h2><span lang="es">Recursos y descargas</span><span lang="en">Resources and downloads</span></h2>
+    <div class="res-g">
+      <a class="rl" data-link="repo" href=""><b lang="es">Repositorio GitHub</b><b lang="en">GitHub repository</b><small lang="es">Código fuente (macros), programas y pruebas</small><small lang="en">Source code (macros), programs and tests</small></a>
+      <a class="rl" data-link="simulador" href=""><b lang="es">⬇ Descargar simulador</b><b lang="en">⬇ Download simulator</b><small>Simulador_Arquitectura_v1.1.ods · LibreOffice Calc</small></a>
+      <a class="rl" data-link="readmeEs" href=""><b>README.md</b><small lang="es">Documentación técnica en español</small><small lang="en">Technical documentation in Spanish</small></a>
+      <a class="rl" data-link="readmeEn" href=""><b>README_EN.md</b><small lang="es">Documentación técnica en inglés</small><small lang="en">Technical documentation in English</small></a>
+      <a class="rl" data-link="kanban" href=""><b lang="es">Tablero Kanban</b><b lang="en">Kanban board</b><small>GitHub Projects</small></a>
+      <a class="rl" data-link="slidesSim" href=""><b lang="es">Diapositivas del simulador</b><b lang="en">Simulator slides</b><small lang="es">Buses, memoria e ISA</small><small lang="en">Buses, memory and ISA</small></a>
+      <a class="rl" data-link="slidesQ" href=""><b lang="es">Diapositivas de computación cuántica</b><b lang="en">Quantum computing slides</b><small lang="es">Recorrido 3D</small><small lang="en">3D tour</small></a>
+      <a class="rl" data-link="qiskit" href=""><b lang="es">Script de Qiskit</b><b lang="en">Qiskit script</b><small>bell_state.py</small></a>
+    </div>
+  </div>
+</section>
+
+<style>footer{padding:32px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}footer img{width:54px;image-rendering:pixelated;vertical-align:middle;margin-right:10px}</style>
+<footer><div class="wrap"><div><img src="assets/logo-chapala.png" alt=""><b style="color:var(--ink)">Chapala Butchery</b> · UCB «San Pablo» Santa Cruz · SIS-131 · II-2026</div><div><span lang="es">Proyecto de código abierto, hecho como regalo a la comunidad académica.</span><span lang="en">Open-source project, made as a gift to the academic community.</span></div></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+/* ======== ENLACES: completar aquí (dejar '' si todavía no existe) ======== */
+const LINKS={
+  repo:'https://github.com/JusselAvila/SCZ-Architecture',
+  simulador:'descargas/Simulador_Arquitectura_v1.1.ods',
+  readmeEs:'https://github.com/JusselAvila/SCZ-Architecture/blob/main/README.md',
+  readmeEn:'https://github.com/JusselAvila/SCZ-Architecture/blob/main/README_EN.md',
+  kanban:'https://github.com/users/JusselAvila/projects/8',
+  slidesSim:'https://claude.ai/artifact/Y9r4qaxzrFbYDysgzD2r5g',
+  slidesQ:'https://claude.ai/artifact/GHZTHGVozvNchZP3UuCoQW',
+  qiskit:'descargas/bell_state.py'
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B=(es,en)=>`<span lang="es">${es}</span><span lang="en">${en}</span>`;
+
+/* ---------- enlaces pendientes ---------- */
+document.querySelectorAll('[data-link]').forEach(a=>{const u=LINKS[a.dataset.link];
+  if(u){a.href=u;if(/^https?:/.test(u)){a.target='_blank';a.rel='noopener'}else a.setAttribute('download','')}
+  else{a.removeAttribute('href');a.classList.add('pending');a.setAttribute('aria-disabled','true');a.title='Enlace pendiente · Link pending';
+    if(a.classList.contains('rl'))a.insertAdjacentHTML('beforeend','<span class="st">'+B('Enlace pendiente','Link pending')+'</span>')}});
+
+/* ---------- descargas dentro del visor de Claude (en GitHub Pages el enlace descarga directo) ---------- */
+const PACK={simulador:['descargas/simulador.zip.b64.txt','Simulador_Arquitectura_v1.1.zip'],qiskit:['descargas/bell_state.zip.b64.txt','bell_state.zip']};
+let dlNS;const dlP=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').then(d=>dlNS=d).catch(()=>null):null;
+if(dlP)document.querySelectorAll('[data-link=simulador],[data-link=qiskit]').forEach(a=>a.addEventListener('click',async e=>{
+  e.preventDefault();const [src,name]=PACK[a.dataset.link];const old=a.style.opacity;a.style.opacity=.6;
+  try{const d=dlNS||await dlP;if(!d)throw {code:'unavailable'};
+    const b64=await (await fetch(src)).text(),bin=atob(b64.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    await d.save({filename:name,data:new Blob([u])})}
+  catch(err){if(!err||err.code!=='declined')a.title=(lang==='en'?'Download not available here: open the portal on GitHub Pages':'La descarga no está disponible aquí: abre el portal en GitHub Pages')}
+  finally{a.style.opacity=old}}));
+
+/* ---------- idioma ---------- */
+let lang='es';try{lang=localStorage.getItem('cb-lang')||((navigator.language||'es').startsWith('en')?'en':'es')}catch(e){}
+function setLang(l){lang=l;document.documentElement.lang=l;$('l-es').setAttribute('aria-pressed',l==='es');$('l-en').setAttribute('aria-pressed',l==='en');
+  try{localStorage.setItem('cb-lang',l)}catch(e){}drawMermaid();renderCW();labelTables()}
+$('l-es').onclick=()=>setLang('es');$('l-en').onclick=()=>setLang('en');
+
+/* ---------- etiquetas de tablas apiladas (móvil) ---------- */
+function labelTables(){const vis=c=>!c.lang||c.lang===lang,tx=c=>{const x=c.querySelector('[lang='+lang+']');return (x||c).textContent.trim()};
+  document.querySelectorAll('table.stack').forEach(t=>{const hs=[...t.rows[0].cells].filter(vis);[...t.rows].slice(1).forEach(r=>[...r.cells].filter(vis).forEach((c,i)=>c.dataset.l=hs[i]?tx(hs[i]):''))})}
+/* ---------- menú y sección activa ---------- */
+$('menu').onclick=()=>{const o=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>$('nav').classList.remove('open')));
+const navObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>navObs.observe(s));
+
+/* ---------- Mermaid ---------- */
+function drawMermaid(){if(!window.mermaid)return;
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  mermaid.initialize({startOnLoad:false,theme:dark?'dark':'neutral',securityLevel:'strict',fontFamily:'Inter, system-ui, sans-serif',flowchart:{htmlLabels:true,curve:'basis'}});
+  const nodes=[...document.querySelectorAll('pre.mermaid:not([data-processed])')].filter(n=>n.offsetParent!==null);
+  if(nodes.length)mermaid.run({nodes}).catch(()=>{})}
+
+/* ---------- micro-palabra ---------- */
+const SIG=['En_PC','Ld_PC','Inc_PC','Ld_MAR','Mem_R','Mem_W','IO','Ld_MDR','En_MDR','Ld_IRH','Ld_IRL','En_IR','Ld_TMP','Ld_Z','En_ALU','Ld_FLG','Ld_AX','En_AX','Ld_BX','En_BX','Ld_CX','En_CX','Ld_DX','En_DX','En_KBD','Ld_LCD','HLT'];
+const SD={En_PC:['Enable','PC emite su valor al bus interno','PC drives its value onto the internal bus'],
+ Ld_PC:['Load','PC carga el valor del bus interno (salto)','PC loads the internal bus value (jump)'],
+ Inc_PC:['Load','PC ← PC + 1','PC ← PC + 1'],
+ Ld_MAR:['Load','MAR carga la dirección del bus interno','MAR loads the address from the internal bus'],
+ Mem_R:['Control','ciclo de lectura (RD = 1): memoria/E/S → bus de datos → MDR','read cycle (RD = 1): memory/I/O → data bus → MDR'],
+ Mem_W:['Control','ciclo de escritura (WR = 1): MDR → bus de datos → memoria/E/S','write cycle (WR = 1): MDR → data bus → memory/I/O'],
+ IO:['Control','IO/M̄ = 1: el ciclo va a un periférico, no a memoria','IO/M̄ = 1: the cycle goes to a peripheral, not memory'],
+ Ld_MDR:['Load','MDR carga desde el bus interno','MDR loads from the internal bus'],En_MDR:['Enable','MDR emite al bus interno','MDR drives the internal bus'],
+ Ld_IRH:['Load','IR[15:8] carga desde el bus interno','IR[15:8] loads from the internal bus'],Ld_IRL:['Load','IR[7:0] carga desde el bus interno','IR[7:0] loads from the internal bus'],
+ En_IR:['Enable','IR emite su operando (A8:IR[7:0]) al bus interno','IR drives its operand (A8:IR[7:0]) onto the internal bus'],
+ Ld_TMP:['Load','TMP (operando A de la ALU) carga desde el bus','TMP (ALU operand A) loads from the bus'],
+ Ld_Z:['Load','Z ← resultado de la ALU (TMP op bus)','Z ← ALU result (TMP op bus)'],
+ En_ALU:['Enable','Z (salida de la ALU) emite al bus interno','Z (ALU output) drives the internal bus'],
+ Ld_FLG:['Load','ZF, CF, SF ← flags de la ALU','ZF, CF, SF ← ALU flags'],
+ Ld_AX:['Load','AX carga desde el bus interno','AX loads from the internal bus'],En_AX:['Enable','AX emite al bus interno','AX drives the internal bus'],
+ Ld_BX:['Load','BX carga desde el bus interno','BX loads from the internal bus'],En_BX:['Enable','BX emite al bus interno','BX drives the internal bus'],
+ Ld_CX:['Load','CX carga desde el bus interno','CX loads from the internal bus'],En_CX:['Enable','CX emite al bus interno','CX drives the internal bus'],
+ Ld_DX:['Load','DX carga desde el bus interno','DX loads from the internal bus'],En_DX:['Enable','DX emite al bus interno','DX drives the internal bus'],
+ En_KBD:['Enable','el teclado emite la tecla al bus de datos (tri-estado)','the keyboard drives the key onto the data bus (tri-state)'],
+ Ld_LCD:['Load','el LCD carga el dato del bus de datos','the LCD loads the data-bus value'],
+ HLT:['Control','detiene la CPU','halts the CPU']};
+const TY={Enable:['Enable (tri-estado)','Enable (tri-state)'],Load:['Carga','Load'],Control:['Bus de control','Control bus']};
+$('cwtab').tBodies[0].innerHTML=SIG.map((s,i)=>{const d=SD[s];return `<tr><td class="hex">b${i}</td><td><code>${s}</code></td><td lang="es">${TY[d[0]][0]}</td><td lang="en">${TY[d[0]][1]}</td><td lang="es">${d[1]}</td><td lang="en">${d[2]}</td></tr>`}).join('');
+const ALU=['PASS','ADD','SUB','AND','OR','XOR','INC','DEC','SHL','SHR'];
+const SC=[
+ {n:['Búsqueda (FETCH, 6 micro-pasos)','Fetch (FETCH, 6 micro-steps)'],s:[[['En_PC','Ld_MAR'],'','T0 · MAR ← PC','T0 · MAR ← PC'],[['Mem_R','Inc_PC'],'','T1 · MDR ← M[MAR] (MMU + L1I) ; PC ← PC + 1','T1 · MDR ← M[MAR] (MMU + L1I) ; PC ← PC + 1'],[['En_MDR','Ld_IRH'],'','T2 · IR[15:8] ← MDR','T2 · IR[15:8] ← MDR'],[['En_PC','Ld_MAR'],'','T3 · MAR ← PC','T3 · MAR ← PC'],[['Mem_R','Inc_PC'],'','T4 · MDR ← M[MAR] ; PC ← PC + 1','T4 · MDR ← M[MAR] ; PC ← PC + 1'],[['En_MDR','Ld_IRL'],'','T5 · IR[7:0] ← MDR ; decodificar','T5 · IR[7:0] ← MDR ; decode']]},
+ {n:['MOV CX, 2 · 0C 02','MOV CX, 2 · 0C 02'],s:[[['En_IR','Ld_CX'],'','CX ← IR.imm','CX ← IR.imm']]},
+ {n:['MOV AX, [0x060] · 18 60','MOV AX, [0x060] · 18 60'],s:[[['En_IR','Ld_MAR'],'','MAR ← IR.dir','MAR ← IR.addr'],[['Mem_R'],'','MDR ← M[MAR] (MMU + L1D/L2)','MDR ← M[MAR] (MMU + L1D/L2)'],[['En_MDR','Ld_AX'],'','AX ← MDR','AX ← MDR']]},
+ {n:['ADD AX, BX · 28 01','ADD AX, BX · 28 01'],s:[[['En_AX','Ld_TMP'],'','TMP ← AX','TMP ← AX'],[['En_BX','Ld_Z','Ld_FLG'],'ADD','Z ← TMP + BX ; FLAGS','Z ← TMP + BX ; FLAGS'],[['En_ALU','Ld_AX'],'','AX ← Z','AX ← Z']]},
+ {n:['LOOP vuelta · B0 02','LOOP vuelta · B0 02'],s:[[['En_CX','Ld_TMP'],'','TMP ← CX','TMP ← CX'],[['Ld_Z'],'DEC','Z ← TMP − 1','Z ← TMP − 1'],[['En_ALU','Ld_CX'],'','CX ← Z','CX ← Z'],[['En_IR','Ld_PC'],'','si Z ≠ 0: PC ← IR.dir','if Z ≠ 0: PC ← IR.addr']]},
+ {n:['IN DX, [KBD] · BE 00','IN DX, [KBD] · BE 00'],s:[[['IO','Mem_R','En_KBD'],'','MDR ← KBD (cola del teclado)','MDR ← KBD (keyboard queue)'],[['En_MDR','Ld_DX','Ld_FLG'],'PASS','DX ← MDR ; ZF ← (MDR = 0)','DX ← MDR ; ZF ← (MDR = 0)']]},
+ {n:['OUT [LCD], AX · C0 00','OUT [LCD], AX · C0 00'],s:[[['En_AX','Ld_MDR'],'','MDR ← AX','MDR ← AX'],[['IO','Mem_W','Ld_LCD'],'','LCD ← MDR','LCD ← MDR']]}];
+const sel=$('mwsel');let sc=0,st=0;
+function fillSel(){sel.innerHTML=SC.map((x,i)=>`<option value="${i}">${esc(x.n[lang==='en'?1:0])}</option>`).join('');sel.value=sc}
+sel.onchange=()=>{sc=+sel.value;st=0;renderCW()};$('mwnext').onclick=()=>{st=(st+1)%SC[sc].s.length;renderCW()};
+function renderCW(){fillSel();const [on,alu,es,en]=SC[sc].s[st];
+  $('cw').innerHTML=SIG.map(s=>`<span class="${on.includes(s)?'on':''}">${s}</span>`).join('')+`<span class="${alu?'on':''}">ALU=${alu?ALU.indexOf(alu)+' '+alu:'0 PASS'}</span>`;
+  $('cwvec').textContent='b0…b26 = '+SIG.map(s=>on.includes(s)?1:0).join('')+' · ALU = '+(alu?ALU.indexOf(alu).toString(2).padStart(4,'0'):'0000');
+  $('cwtxt').innerHTML=`<b>${st+1} / ${SC[sc].s.length}</b> · `+esc(lang==='en'?en:es);
+  const em=on.filter(s=>s.startsWith('En_')&&s!=='En_KBD').length;
+  $('cwchk').innerHTML=em<=1?`<span class="ok">✓</span> `+B(`Regla de oro: ${em} emisor${em===1?'':'es'} en el bus interno; el resto en High-Z.`,`Golden rule: ${em} emitter${em===1?'':'s'} on the internal bus; the rest in High-Z.`):`<span class="bad">✕</span> `+B('Colisión de bus','Bus collision')}
+
+/* ---------- ISA (hoja ISA del simulador v1.1) ---------- */
+const R={AX:0,BX:1,CX:2,DX:3};
+const h2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+const enc=(op,r,a8,b1)=>h2(op<<3|r<<1|a8)+' '+h2(b1);
+const ISA=[
+ [0x00,'NOP','NOP',enc(0,0,0,0),'—',7,'sin operación','no operation'],
+ [0x01,'MOV r, imm','MOV CX, 2',enc(1,2,0,2),'—',7,'r ← imm','r ← imm'],
+ [0x02,'MOV r, r2','MOV CX, BX',enc(2,2,0,1),'—',7,'r ← r2','r ← r2'],
+ [0x03,'MOV r, [dir]','MOV AX, [0x060]',enc(3,0,0,0x60),'—',9,'r ← M[dir] (MMU + L1D/L2)','r ← M[addr] (MMU + L1D/L2)'],
+ [0x04,'MOV [dir], r','MOV [0x120], AX',enc(4,0,1,0x20),'—',9,'M[dir] ← r (write-through, D = 1)','M[addr] ← r (write-through, D = 1)'],
+ [0x05,'ADD r, r2','ADD AX, BX',enc(5,0,0,1),'Z C S',9,'r ← r + r2','r ← r + r2'],
+ [0x06,'ADD r, imm','ADD AX, 1',enc(6,0,0,1),'Z C S',9,'r ← r + imm','r ← r + imm'],
+ [0x07,'SUB r, r2','SUB AX, BX',enc(7,0,0,1),'Z C S',9,'r ← r − r2 (CF = préstamo)','r ← r − r2 (CF = borrow)'],
+ [0x08,'SUB r, imm','SUB CX, 1',enc(8,2,0,1),'Z C S',9,'r ← r − imm','r ← r − imm'],
+ [0x09,'CMP r, r2','CMP AX, BX',enc(9,0,0,1),'Z C S',8,'flags ← r − r2 (no guarda)','flags ← r − r2 (not stored)'],
+ [0x0A,'CMP r, imm','CMP DX, 0',enc(10,3,0,0),'Z C S',8,'flags ← r − imm (no guarda)','flags ← r − imm (not stored)'],
+ [0x0B,'INC r','INC BX',enc(11,1,0,0),'Z S',9,'r ← r + 1','r ← r + 1'],
+ [0x0C,'DEC r','DEC CX',enc(12,2,0,0),'Z S',9,'r ← r − 1','r ← r − 1'],
+ [0x0D,'AND r, r2','AND AX, BX',enc(13,0,0,1),'Z C S',9,'r ← r AND r2','r ← r AND r2'],
+ [0x0E,'OR r, r2','OR AX, BX',enc(14,0,0,1),'Z C S',9,'r ← r OR r2','r ← r OR r2'],
+ [0x0F,'XOR r, r2','XOR AX, AX',enc(15,0,0,0),'Z C S',9,'r ← r XOR r2','r ← r XOR r2'],
+ [0x10,'JMP dir','JMP 0x000',enc(16,0,0,0),'—',7,'PC ← dir','PC ← addr'],
+ [0x11,'JZ dir','JZ 0x010',enc(17,0,0,0x10),'—',7,'si ZF = 1: PC ← dir','if ZF = 1: PC ← addr'],
+ [0x12,'JNZ dir','JNZ 0x004',enc(18,0,0,4),'—',7,'si ZF = 0: PC ← dir','if ZF = 0: PC ← addr'],
+ [0x13,'JC dir','JC 0x020',enc(19,0,0,0x20),'—',7,'si CF = 1: PC ← dir','if CF = 1: PC ← addr'],
+ [0x14,'JNC dir','JNC 0x020',enc(20,0,0,0x20),'—',7,'si CF = 0: PC ← dir','if CF = 0: PC ← addr'],
+ [0x15,'JS dir','JS 0x020',enc(21,0,0,0x20),'—',7,'si SF = 1: PC ← dir','if SF = 1: PC ← addr'],
+ [0x16,'LOOP dir','LOOP 0x002',enc(22,0,0,2),'—',10,'CX ← CX − 1; si CX ≠ 0: PC ← dir','CX ← CX − 1; if CX ≠ 0: PC ← addr'],
+ [0x17,'IN r, [KBD]','IN DX, [KBD]',enc(23,3,0,0),'Z S',8,'r ← tecla de la cola (0 y ZF = 1 si está vacía)','r ← key from the queue (0 and ZF = 1 if empty)'],
+ [0x18,'OUT [LCD], r','OUT [LCD], AX',enc(24,0,0,0),'—',8,'LCD ← r (12 = limpiar pantalla)','LCD ← r (12 = clear screen)'],
+ [0x19,'SHL r','SHL AX',enc(25,0,0,0),'Z C S',9,'r ← r << 1 (CF = bit 7)','r ← r << 1 (CF = bit 7)'],
+ [0x1A,'SHR r','SHR AX',enc(26,0,0,0),'Z C S',9,'r ← r >> 1 (CF = bit 0)','r ← r >> 1 (CF = bit 0)'],
+ [0x1B,'AND r, imm','AND AX, 0x0F',enc(27,0,0,15),'Z C S',9,'r ← r AND imm','r ← r AND imm'],
+ [0x1C,'OR r, imm','OR AX, 0x20',enc(28,0,0,0x20),'Z C S',9,'r ← r OR imm','r ← r OR imm'],
+ [0x1D,'XOR r, imm','XOR AX, 0xFF',enc(29,0,0,0xFF),'Z C S',9,'r ← r XOR imm','r ← r XOR imm'],
+ [0x1F,'HLT','HLT',enc(31,0,0,0),'—',7,'detiene la CPU','halts the CPU']];
+$('isatab').tBodies[0].innerHTML=ISA.map(r=>`<tr><td class="op">${h2(r[0])}</td><td><code>${esc(r[1])}</code></td><td><code>${esc(r[2])}</code></td><td class="hex">${r[3]}</td><td>${B(esc(r[6]),esc(r[7]))}</td><td class="mono" style="white-space:nowrap">${r[4]}</td><td class="hex">${r[5]}</td></tr>`).join('');
+
+/* ---------- traductor de direcciones ---------- */
+function va(){const v=parseInt($('va').value,16),ok=!isNaN(v)&&v>=0&&v<=0x1FF;
+  const p=ok?v>>5:-1,o=ok?v&31:0;
+  $('vstrip').innerHTML=Array.from({length:16},(_,i)=>`<span class="${i===15?'io':''} ${i===p?'hl':''}">${i}</span>`).join('');
+  $('fstrip').innerHTML=Array.from({length:8},(_,i)=>`<span class="${i===7?'io':''} ${p===15&&i===7?'hl':''}">M${i}</span>`).join('');
+  if(!ok){$('vares').innerHTML='<span class="bad">'+B('Fuera de rango: el espacio virtual va de 0x000 a 0x1FF','Out of range: the virtual space goes from 0x000 to 0x1FF')+'</span>';return}
+  const h=n=>'0x'+n.toString(16).toUpperCase().padStart(2,'0');
+  $('vares').innerHTML=`VPN = ${h(v)} ÷ 32 = <b>${p}</b> · offset = <b>${o}</b> (${h(o)})<br>`+(p===15
+    ?B(`Página 15 → marco M7 (E/S, fijo, no cacheable) → PA = 0xE0 + ${o} = <b>${h(0xE0+o)}</b>`+(v>=0x1E8&&v<=0x1EF?' · buffer del LCD':v<=0x1E7?' · cola del teclado':''),`Page 15 → frame M7 (I/O, fixed, non-cacheable) → PA = 0xE0 + ${o} = <b>${h(0xE0+o)}</b>`+(v>=0x1E8&&v<=0x1EF?' · LCD buffer':v<=0x1E7?' · keyboard queue':''))
+    :B(`Si P = 1: PA = PFN × 32 + ${o}. Si P = 0: <b>fallo de página</b> → se trae la página ${p} a un marco libre de M0–M6 (o a la víctima FIFO/LRU).`,`If P = 1: PA = PFN × 32 + ${o}. If P = 0: <b>page fault</b> → page ${p} is brought into a free frame M0–M6 (or the FIFO/LRU victim).`))}
+$('va').oninput=va;document.querySelectorAll('[data-va]').forEach(b=>b.onclick=()=>{$('va').value=b.dataset.va;va()});va();
+
+/* ---------- videos ---------- */
+const V=[
+ [1,['Von Neumann, registros y ciclo canónico','Von Neumann, registers and canonical cycle'],['Modelo Von Neumann, registros y las 4 fases','Von Neumann model, registers and the 4 phases'],['Una instrucción aritmética paso a paso','An arithmetic instruction step by step'],'2:55','3:21'],
+ [2,['Buses, buffers tri-estado y micro-palabra','Buses, tri-state buffers and control word'],['Tres buses, High-Z y la micro-palabra','Three buses, High-Z and the control word'],['Transferencias por bus y micro-palabra en vivo','Live bus transfers and control word'],'1:54','1:15'],
+ [3,['Jerarquía de caché L1I, L1D y L2','Cache hierarchy L1I, L1D and L2'],['Localidad temporal y espacial, L1 y L2','Temporal and spatial locality, L1 and L2'],['Primer miss, recarga y hit rate en un bucle','First miss, refill and hit rate in a loop'],'3:15','4:07'],
+ [4,['Memoria física vs virtual y fallo de página','Physical vs virtual memory and page fault'],['16 páginas sobre 8 marcos, bits P y Dirty','16 pages over 8 frames, P and Dirty bits'],['Provocar un page fault, desalojo y recarga','Triggering a page fault, eviction and reload'],'4:11','1:28'],
+ [5,['Periféricos de E/S mapeados: teclado y LCD','Memory-mapped I/O: keyboard and LCD'],['E/S mapeada en memoria, IN y OUT','Memory-mapped I/O, IN and OUT'],['Teclado virtual, cola en RAM y LCD 8×1','Virtual keyboard, RAM queue and 8×1 LCD'],'2:30','4:53'],
+ [6,['Directorio de programas y editor CRUD','Program directory and CRUD editor'],['Diseño de la ISA y código máquina','ISA design and machine code'],['Crear, editar, guardar, borrar y ejecutar','Create, edit, save, delete and run'],'1:06','2:07'],
+ [7,['Metodologías ágiles: Kanban y Gitflow','Agile methods: Kanban and Gitflow'],['WIP, lead time, ramas y code review','WIP, lead time, branches and code review'],['GitHub Projects y ramas feature en la terminal','GitHub Projects and feature branches in the terminal'],'4:18','2:03'],
+ [8,['Computación cuántica: teoría, hardware y Qiskit','Quantum computing: theory, hardware and Qiskit'],['Qubits, compuertas, decoherencia y criogenia','Qubits, gates, decoherence and cryogenics'],['Estado de Bell en Qiskit y AerSimulator','Bell state in Qiskit and AerSimulator'],'3:39','1:18']];
+const card=(n,k,t,d)=>`<button class="vc" data-v="p${n}-${k}" data-t="${esc(t[0])}|${esc(t[1])}"><span class="th ${k==='practica'?'p':''}"><i>▶</i>${d?`<em>${d}</em>`:''}</span><span><small>${k==='teoria'?B('Teoría','Theory'):B('Práctica','Hands-on')} · <span class="cc">CC ES · EN</span></small><strong>${B(esc(t[0]),esc(t[1]))}</strong></span></button>`;
+$('pairs').innerHTML=V.map(([n,ax,t,p,dt,dp])=>`<article class="pair"><div class="ax"><b>${B('Par','Pair')} ${n}</b><h3>${B(esc(ax[0]),esc(ax[1]))}</h3></div>${card(n,'teoria',t,dt)}${card(n,'practica',p,dp)}</article>`).join('');
+const dlg=$('dlg'),vid=$('vid');
+document.querySelectorAll('.vc').forEach(b=>b.onclick=()=>{const id=b.dataset.v,[te,tn]=b.dataset.t.split('|');
+  $('dlgt').textContent=lang==='en'?tn:te;$('miss').classList.remove('on');$('misspath').textContent='videos/'+id+'.mp4';
+  vid.innerHTML=`<source src="videos/${id}.mp4" type="video/mp4"><track kind="subtitles" srclang="es" label="Español" src="subtitles/${id}.es.vtt" ${lang==='es'?'default':''}><track kind="subtitles" srclang="en" label="English" src="subtitles/${id}.en.vtt" ${lang==='en'?'default':''}>`;
+  vid.querySelector('source').addEventListener('error',()=>$('miss').classList.add('on'));vid.load();
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')});
+const closeDlg=()=>{vid.pause();vid.removeAttribute('src');vid.innerHTML='';dlg.close?dlg.close():dlg.removeAttribute('open')};
+$('dlgx').onclick=closeDlg;dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg()});
+
+/* ---------- Qiskit: simulación de 1024 shots ---------- */
+function hist(c){$('qhist').innerHTML=['00','01','10','11'].map(k=>`<div class="hb"><span>${k}</span><i><b style="width:${c[k]/1024*100}%"></b></i><span>${c[k]} (${(c[k]/10.24).toFixed(1)}%)</span></div>`).join('')}
+hist({'00':0,'01':0,'10':0,'11':0});
+$('qrun').onclick=()=>{const c={'00':0,'01':0,'10':0,'11':0};for(let i=0;i<1024;i++)c[Math.random()<.5?'00':'11']++;hist(c)};
+
+/* ---------- copiar ---------- */
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).innerText);const sp=b.querySelectorAll('span');sp.forEach(x=>x.textContent='✓');setTimeout(()=>{sp[0].textContent='Copiar';sp[1].textContent='Copy'},1500)}catch(e){}});
+
+setLang(lang);
+addEventListener('load',drawMermaid);
+}
+</script>
+</body>
+</html>

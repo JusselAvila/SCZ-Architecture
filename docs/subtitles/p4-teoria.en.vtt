@@ -1,0 +1,301 @@
+WEBVTT
+
+1
+00:00:00.640 --> 00:00:04.340 line:88%
+Hi, everyone, I'm Jussel. Here we have a question: how
+
+2
+00:00:04.360 --> 00:00:08.480 line:88%
+does a program larger than RAM run?
+
+3
+00:00:08.500 --> 00:00:11.060 line:88%
+The answer is paged virtual memory.
+
+4
+00:00:11.080 --> 00:00:15.720 line:88%
+On the left we have virtual memory,
+
+5
+00:00:15.740 --> 00:00:21.160 line:88%
+made up of 16 pages of 32 bytes, that
+
+6
+00:00:21.180 --> 00:00:25.780 line:88%
+is, 512 bytes,
+
+7
+00:00:26.280 --> 00:00:29.400 line:88%
+which is what the program thinks it has. On the right is physical RAM,
+
+8
+00:00:30.640 --> 00:00:35.930 line:88%
+which only has 8 frames of 32 bytes:
+
+9
+00:00:36.140 --> 00:00:38.360 line:88%
+256 bytes in total.
+
+10
+00:00:39.460 --> 00:00:44.880 line:88%
+And one of these frames, frame 7, is reserved for the keyboard and the LCD: here
+
+11
+00:00:44.900 --> 00:00:47.860 line:88%
+it is, this M7.
+
+12
+00:00:48.360 --> 00:00:53.100 line:88%
+So 7 are left free, and there are more pages than frames,
+
+13
+00:00:53.120 --> 00:00:55.240 line:88%
+so they don't all fit at once.
+
+14
+00:00:55.260 --> 00:00:57.600 line:88%
+The solution is demand paging:
+
+15
+00:00:58.560 --> 00:01:02.080 line:88%
+a page is loaded into RAM only when the program needs it.
+
+16
+00:01:02.520 --> 00:01:03.920 line:88%
+The rest waits on disk,
+
+17
+00:01:03.940 --> 00:01:05.440 line:88%
+in an area called swap.
+
+18
+00:01:05.940 --> 00:01:08.860 line:88%
+We click on…
+
+19
+00:01:09.400 --> 00:01:11.960 line:88%
+I need to make the CPU use page 3.
+
+20
+00:01:11.980 --> 00:01:14.080 line:88%
+Here I click card 3.
+
+21
+00:01:19.380 --> 00:01:21.760 line:88%
+Here we'll see the virtual address.
+
+22
+00:01:21.780 --> 00:01:25.020 line:88%
+It is split into two parts: the page number and the offset,
+
+23
+00:01:25.040 --> 00:01:30.000 line:88%
+which is the position inside the page. The MMU looks up the page
+
+24
+00:01:30.020 --> 00:01:33.880 line:88%
+table, which has three important columns:
+
+25
+00:01:33.900 --> 00:01:36.390 line:88%
+P, the present bit:
+
+26
+00:01:36.560 --> 00:01:40.430 line:88%
+1 if the page is in RAM, 0 if not.
+
+27
+00:01:40.480 --> 00:01:43.800 line:88%
+PFN, the number of the frame where it is.
+
+28
+00:01:43.820 --> 00:01:48.090 line:88%
+And D, for Dirty, which tells whether the page was modified.
+
+29
+00:01:48.260 --> 00:01:53.220 line:88%
+Since P is 0, the MMU raises a page fault and the
+
+30
+00:01:53.240 --> 00:01:54.780 line:88%
+instruction stops.
+
+31
+00:01:54.800 --> 00:01:58.480 line:88%
+The system finds a free frame and copies page 3 from disk
+
+32
+00:01:58.500 --> 00:02:02.420 line:88%
+into the frame. That's basically the swap-in.
+
+33
+00:02:02.440 --> 00:02:06.990 line:88%
+It updates the table with P = 1 and the instruction is retried.
+
+34
+00:02:07.060 --> 00:02:08.750 line:88%
+Now page 3 is in RAM.
+
+35
+00:02:08.800 --> 00:02:09.740 line:88%
+We can check it:
+
+36
+00:02:09.760 --> 00:02:11.620 line:88%
+let's click the same one again.
+
+37
+00:02:13.980 --> 00:02:16.410 line:88%
+If we use it again, P is already 1:
+
+38
+00:02:16.480 --> 00:02:19.740 line:88%
+it's a hit. The data is fetched without going to disk.
+
+39
+00:02:20.600 --> 00:02:23.070 line:88%
+Now let's see what happens when RAM fills up.
+
+40
+00:02:23.280 --> 00:02:27.000 line:88%
+Let's write to the pages.
+
+41
+00:02:27.020 --> 00:02:29.020 line:88%
+Let's…
+
+42
+00:02:30.360 --> 00:02:31.860 line:88%
+There it is.
+
+43
+00:02:33.620 --> 00:02:36.450 line:88%
+This demo writes to pages 0 to 7,
+
+44
+00:02:36.620 --> 00:02:40.320 line:88%
+and every write sets the Dirty bit to 1:
+
+45
+00:02:40.340 --> 00:02:43.580 line:88%
+the RAM copy is now different from the one on disk.
+
+46
+00:02:44.040 --> 00:02:47.540 line:88%
+Pages 0 to 6
+
+47
+00:02:48.300 --> 00:02:52.500 line:88%
+take up the 7 free frames, and page 7 is going to
+
+48
+00:02:52.520 --> 00:02:54.020 line:88%
+need one.
+
+49
+00:02:56.820 --> 00:02:57.860 line:88%
+Basically there's no room,
+
+50
+00:02:57.880 --> 00:03:00.180 line:88%
+so a victim has to be chosen.
+
+51
+00:03:00.200 --> 00:03:03.320 line:88%
+Which page leaves depends on the policy: with FIFO,
+
+52
+00:03:03.340 --> 00:03:04.990 line:88%
+the one that arrived first leaves,
+
+53
+00:03:05.080 --> 00:03:06.260 line:88%
+which is page 0.
+
+54
+00:03:06.280 --> 00:03:07.960 line:88%
+There's another policy, which is…
+
+55
+00:03:07.980 --> 00:03:11.080 line:88%
+another policy, LRU (least recently used),
+
+56
+00:03:11.100 --> 00:03:13.760 line:88%
+which evicts the least recently used page,
+
+57
+00:03:13.780 --> 00:03:15.000 line:88%
+that is, the one that hasn't been used for the longest time.
+
+58
+00:03:15.020 --> 00:03:16.780 line:88%
+Since page 0
+
+59
+00:03:17.240 --> 00:03:19.320 line:88%
+has Dirty equal to 1,
+
+60
+00:03:19.860 --> 00:03:22.660 line:88%
+it can't be discarded: it has to be saved to swap first.
+
+61
+00:03:22.680 --> 00:03:26.200 line:88%
+That's the swap-out. We need to look at the swap panel,
+
+62
+00:03:26.220 --> 00:03:27.760 line:88%
+which is here.
+
+63
+00:03:30.160 --> 00:03:33.210 line:88%
+The value of page 0 changed:
+
+64
+00:03:33.380 --> 00:03:35.040 line:88%
+it's now 0x12.
+
+65
+00:03:36.560 --> 00:03:38.540 line:88%
+If Dirty were 0,
+
+66
+00:03:38.560 --> 00:03:39.960 line:88%
+it would be discarded without writing,
+
+67
+00:03:39.980 --> 00:03:41.760 line:88%
+because the disk already has an identical copy.
+
+68
+00:03:41.780 --> 00:03:44.840 line:88%
+Then page 7 takes the frame that was freed.
+
+69
+00:03:46.460 --> 00:03:50.000 line:88%
+In short, virtual memory lets programs larger than RAM run.
+
+70
+00:03:50.020 --> 00:03:54.550 line:88%
+The page table tells which pages are present, with the P bit,
+
+71
+00:03:54.700 --> 00:03:58.540 line:88%
+<c.fix>and the D bit tells whether they must be saved to disk before being replaced.</c>
+
+72
+00:03:58.560 --> 00:03:59.880 line:88%
+And swap is the backup.
+
+73
+00:03:59.900 --> 00:04:02.430 line:88%
+Everything has a cost: every page fault is slow.
+
+74
+00:04:02.560 --> 00:04:04.080 line:88%
+That's why, in the next video,
+
+75
+00:04:04.100 --> 00:04:08.200 line:88%
+my teammate and I will look at this topic in the simulator.

@@ -1,0 +1,137 @@
+WEBVTT
+
+1
+00:00:01.680 --> 00:00:06.900 line:88%
+Hola, soy Jussel, y hoy voy a explicar cómo la CPU se comunica con un teclado y
+
+2
+00:00:06.920 --> 00:00:08.420 line:88%
+una pantalla.
+
+3
+00:00:08.440 --> 00:00:12.760 line:88%
+Utilizamos entrada/salida mapeada en memoria: esto significa
+
+4
+00:00:12.780 --> 00:00:16.860 line:88%
+que reservamos algunas direcciones de memoria para los periféricos, y la CPU
+
+5
+00:00:16.880 --> 00:00:19.760 line:88%
+las trata como si fueran posiciones de memoria normales.
+
+6
+00:00:19.780 --> 00:00:21.650 line:88%
+Así se usan los mismos buses para todo.
+
+7
+00:00:21.880 --> 00:00:26.960 line:88%
+El teclado tiene una cola de 8 bytes en la RAM y se conecta al bus con un
+
+8
+00:00:26.980 --> 00:00:31.940 line:88%
+buffer tri-estado, con la señal En_KBD.
+
+9
+00:00:31.960 --> 00:00:36.500 line:88%
+La pantalla tiene un buffer de video de 8 bytes, uno por cada carácter, y se
+
+10
+00:00:36.520 --> 00:00:38.940 line:88%
+carga con la señal Ld_LCD.
+
+11
+00:00:40.660 --> 00:00:45.220 line:88%
+Aquí podemos hacer una pequeña simulación: veamos qué pasa si escribimos HOLA
+
+12
+00:00:45.240 --> 00:00:47.280 line:88%
+en la cola.
+
+13
+00:00:48.040 --> 00:00:51.720 line:88%
+Vamos a ver cómo avanza el puntero de escritura.
+
+14
+00:00:51.740 --> 00:00:55.320 line:88%
+La cola es circular: cuando llega al final,
+
+15
+00:00:55.780 --> 00:01:00.220 line:88%
+el puntero regresa al inicio.
+
+16
+00:01:01.060 --> 00:01:04.700 line:88%
+Ahora vamos a ejecutar un OUT…
+
+17
+00:01:05.260 --> 00:01:10.440 line:88%
+bueno, un IN: podemos ver cómo esto se enciende.
+
+18
+00:01:10.960 --> 00:01:16.380 line:88%
+El teclado pone el dato en el bus y la CPU lo guarda en AX;
+
+19
+00:01:16.400 --> 00:01:18.820 line:88%
+aquí podemos ver cómo pasa eso.
+
+20
+00:01:19.720 --> 00:01:23.720 line:88%
+Ahora AX tiene la H y el puntero de lectura avanza.
+
+21
+00:01:24.780 --> 00:01:30.040 line:88%
+Al presionar OUT se hace el camino inverso: se enciende
+
+22
+00:01:30.060 --> 00:01:35.400 line:88%
+Ld_LCD, el valor de AX viaja por el bus,
+
+23
+00:01:35.420 --> 00:01:39.120 line:88%
+se guarda en el buffer de video y aparece la H en la primera posición de la
+
+24
+00:01:39.140 --> 00:01:40.140 line:88%
+pantalla.
+
+25
+00:01:40.160 --> 00:01:43.040 line:88%
+Ahí está, así es como se activa.
+
+26
+00:01:43.500 --> 00:01:48.300 line:88%
+Un programa real hace esto en un bucle: IN para leer una tecla,
+
+27
+00:01:48.320 --> 00:01:52.160 line:88%
+OUT para mostrarla, y repite hasta que no quede nada.
+
+28
+00:01:52.740 --> 00:01:56.080 line:88%
+Vamos a ver cómo van apareciendo las letras una por una:
+
+29
+00:01:56.100 --> 00:01:59.500 line:88%
+IN, OUT, y así sucesivamente.
+
+30
+00:02:08.840 --> 00:02:13.820 line:88%
+AX quedó con el último valor, que es la A.
+
+31
+00:02:14.320 --> 00:02:18.660 line:88%
+Con estas instrucciones, IN y OUT, la CPU lee del teclado y escribe en la
+
+32
+00:02:18.680 --> 00:02:20.940 line:88%
+pantalla usando solamente buses y memoria.
+
+33
+00:02:21.380 --> 00:02:25.260 line:88%
+En el siguiente video lo vamos a hacer en vivo en el simulador. Gracias por
+
+34
+00:02:25.280 --> 00:02:26.780 line:88%
+ver este video.

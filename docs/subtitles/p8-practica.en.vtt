@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.730 line:88%
+All right, now with the topic of qubits, the hands-on part.
+
+2
+00:00:04.750 --> 00:00:08.330 line:88%
+Let's look at the code, that is, the quantum
+
+3
+00:00:08.350 --> 00:00:09.650 line:88%
+computing part.
+
+4
+00:00:09.670 --> 00:00:13.210 line:88%
+In this section we have code that creates the Bell state in
+
+5
+00:00:13.230 --> 00:00:17.970 line:88%
+Qiskit. First we import the
+
+6
+00:00:17.990 --> 00:00:22.880 line:88%
+libraries needed to use quantum computing.
+
+7
+00:00:23.070 --> 00:00:27.750 line:88%
+Then we define the circuit: 2 qubits and 2 classical bits
+
+8
+00:00:27.770 --> 00:00:32.350 line:88%
+— QuantumCircuit(2, 2). And then we apply a
+
+9
+00:00:32.370 --> 00:00:37.690 line:88%
+<c.fix>superposition with the H gate on qubit 0: 50% of 0 and 50% of 1,</c>
+
+10
+00:00:37.710 --> 00:00:39.360 line:88%
+and so we can see the states of the qubits.
+
+11
+00:00:39.610 --> 00:00:44.910 line:88%
+Then we entangle the first qubit with the second (CNOT) and
+
+12
+00:00:44.930 --> 00:00:49.690 line:88%
+we measure both qubits to see
+
+13
+00:00:49.710 --> 00:00:53.550 line:88%
+what result each one gives.
+
+14
+00:00:53.570 --> 00:00:58.150 line:88%
+And when we run the simulation we can see several
+
+15
+00:00:58.170 --> 00:01:02.370 line:88%
+times that the numbers change, but
+
+16
+00:01:02.390 --> 00:01:07.670 line:88%
+it always gives 00 or 11, roughly half and half,
+
+17
+00:01:07.690 --> 00:01:09.940 line:88%
+and it never gives 01 or 10.
+
+18
+00:01:10.030 --> 00:01:13.310 line:88%
+<c.fix>This means the two qubits are entangled:</c>
+
+19
+00:01:13.330 --> 00:01:17.570 line:88%
+<c.fix>each one is random, but when measured they always agree.</c>

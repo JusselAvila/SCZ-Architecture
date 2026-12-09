@@ -1,0 +1,301 @@
+WEBVTT
+
+1
+00:00:00.640 --> 00:00:04.340 line:88%
+Hola, gente, soy Jussel. Aquí tenemos una pregunta: ¿cómo
+
+2
+00:00:04.360 --> 00:00:08.480 line:88%
+corre un programa más grande que la memoria RAM?
+
+3
+00:00:08.500 --> 00:00:11.060 line:88%
+La respuesta es la memoria virtual paginada.
+
+4
+00:00:11.080 --> 00:00:15.720 line:88%
+A la izquierda tenemos la memoria virtual,
+
+5
+00:00:15.740 --> 00:00:21.160 line:88%
+compuesta de 16 páginas de 32 bytes, o
+
+6
+00:00:21.180 --> 00:00:25.780 line:88%
+sea, 512 bytes,
+
+7
+00:00:26.280 --> 00:00:29.400 line:88%
+que es lo que el programa cree que tiene. A la derecha está la RAM física,
+
+8
+00:00:30.640 --> 00:00:35.930 line:88%
+que solo tiene 8 marcos de 32 bytes:
+
+9
+00:00:36.140 --> 00:00:38.360 line:88%
+256 bytes en total.
+
+10
+00:00:39.460 --> 00:00:44.880 line:88%
+Y uno de estos marcos, el 7, está reservado para el teclado y el LCD: aquí
+
+11
+00:00:44.900 --> 00:00:47.860 line:88%
+está, este M7.
+
+12
+00:00:48.360 --> 00:00:53.100 line:88%
+Así que quedan 7 libres, y hay más páginas que marcos,
+
+13
+00:00:53.120 --> 00:00:55.240 line:88%
+así que no entran todas a la vez.
+
+14
+00:00:55.260 --> 00:00:57.600 line:88%
+La solución es la paginación por demanda:
+
+15
+00:00:58.560 --> 00:01:02.080 line:88%
+una página se carga en la RAM recién cuando el programa la necesita.
+
+16
+00:01:02.520 --> 00:01:03.920 line:88%
+El resto espera en el disco,
+
+17
+00:01:03.940 --> 00:01:05.440 line:88%
+en una zona llamada swap.
+
+18
+00:01:05.940 --> 00:01:08.860 line:88%
+Hacemos clic en…
+
+19
+00:01:09.400 --> 00:01:11.960 line:88%
+tengo que hacer que la CPU use la página 3.
+
+20
+00:01:11.980 --> 00:01:14.080 line:88%
+Aquí doy clic en la tarjeta 3.
+
+21
+00:01:19.380 --> 00:01:21.760 line:88%
+Aquí vamos a ver la dirección virtual.
+
+22
+00:01:21.780 --> 00:01:25.020 line:88%
+Se divide en dos partes: el número de página y el offset,
+
+23
+00:01:25.040 --> 00:01:30.000 line:88%
+que es la posición dentro de la página. La MMU consulta la tabla de
+
+24
+00:01:30.020 --> 00:01:33.880 line:88%
+marcos, que tiene tres columnas importantes:
+
+25
+00:01:33.900 --> 00:01:36.390 line:88%
+P, el bit de presencia:
+
+26
+00:01:36.560 --> 00:01:40.430 line:88%
+1 si la página está en RAM, 0 si no.
+
+27
+00:01:40.480 --> 00:01:43.800 line:88%
+PFN, que es el número de marco donde está.
+
+28
+00:01:43.820 --> 00:01:48.090 line:88%
+Y D, de Dirty, que indica si la página fue modificada.
+
+29
+00:01:48.260 --> 00:01:53.220 line:88%
+Como P vale 0, la MMU avisa un page fault y la
+
+30
+00:01:53.240 --> 00:01:54.780 line:88%
+instrucción se detiene.
+
+31
+00:01:54.800 --> 00:01:58.480 line:88%
+El sistema busca un marco libre y copia la página 3 desde el disco
+
+32
+00:01:58.500 --> 00:02:02.420 line:88%
+al marco. Eso es básicamente el swap-in.
+
+33
+00:02:02.440 --> 00:02:06.990 line:88%
+Actualiza la tabla con P = 1 y la instrucción se repite.
+
+34
+00:02:07.060 --> 00:02:08.750 line:88%
+Ahora la página 3 está en RAM.
+
+35
+00:02:08.800 --> 00:02:09.740 line:88%
+Podemos comprobarlo:
+
+36
+00:02:09.760 --> 00:02:11.620 line:88%
+vamos a hacer clic de nuevo en la misma.
+
+37
+00:02:13.980 --> 00:02:16.410 line:88%
+Si la volvemos a usar, P ya vale 1:
+
+38
+00:02:16.480 --> 00:02:19.740 line:88%
+es un acierto. Se trae el dato sin ir al disco.
+
+39
+00:02:20.600 --> 00:02:23.070 line:88%
+Ahora veamos qué pasa cuando la RAM se llena.
+
+40
+00:02:23.280 --> 00:02:27.000 line:88%
+Vamos a escribir en las páginas.
+
+41
+00:02:27.020 --> 00:02:29.020 line:88%
+Vamos a…
+
+42
+00:02:30.360 --> 00:02:31.860 line:88%
+Ya está.
+
+43
+00:02:33.620 --> 00:02:36.450 line:88%
+Esta demo escribe en las páginas 0 a 7,
+
+44
+00:02:36.620 --> 00:02:40.320 line:88%
+y cada escritura pone el bit Dirty en 1:
+
+45
+00:02:40.340 --> 00:02:43.580 line:88%
+la copia de la RAM ya es distinta a la del disco.
+
+46
+00:02:44.040 --> 00:02:47.540 line:88%
+Con las páginas 0 a 6
+
+47
+00:02:48.300 --> 00:02:52.500 line:88%
+ocupamos los 7 marcos libres, y la página 7 va a
+
+48
+00:02:52.520 --> 00:02:54.020 line:88%
+necesitar uno.
+
+49
+00:02:56.820 --> 00:02:57.860 line:88%
+Básicamente no hay lugar,
+
+50
+00:02:57.880 --> 00:03:00.180 line:88%
+así que hay que elegir una víctima.
+
+51
+00:03:00.200 --> 00:03:03.320 line:88%
+La página que sale depende de la política: con FIFO,
+
+52
+00:03:03.340 --> 00:03:04.990 line:88%
+sale la que llegó primero,
+
+53
+00:03:05.080 --> 00:03:06.260 line:88%
+que es la página 0.
+
+54
+00:03:06.280 --> 00:03:07.960 line:88%
+Hay otra política, que es…
+
+55
+00:03:07.980 --> 00:03:11.080 line:88%
+otra política, que es LRU (least recently used),
+
+56
+00:03:11.100 --> 00:03:13.760 line:88%
+que saca la menos usada recientemente,
+
+57
+00:03:13.780 --> 00:03:15.000 line:88%
+es decir, la que hace más tiempo que no se usa.
+
+58
+00:03:15.020 --> 00:03:16.780 line:88%
+Como la página 0
+
+59
+00:03:17.240 --> 00:03:19.320 line:88%
+tiene Dirty igual a 1,
+
+60
+00:03:19.860 --> 00:03:22.660 line:88%
+no se puede descartar: hay que guardarla en el swap antes.
+
+61
+00:03:22.680 --> 00:03:26.200 line:88%
+Ese es el swap-out. Hay que mirar el panel de swap,
+
+62
+00:03:26.220 --> 00:03:27.760 line:88%
+que está acá.
+
+63
+00:03:30.160 --> 00:03:33.210 line:88%
+El valor de la página 0 cambió:
+
+64
+00:03:33.380 --> 00:03:35.040 line:88%
+ahora es 0x12.
+
+65
+00:03:36.560 --> 00:03:38.540 line:88%
+Si Dirty fuera igual a 0,
+
+66
+00:03:38.560 --> 00:03:39.960 line:88%
+se descartaría sin escribir,
+
+67
+00:03:39.980 --> 00:03:41.760 line:88%
+porque el disco ya tiene una copia igual.
+
+68
+00:03:41.780 --> 00:03:44.840 line:88%
+Después, la página 7 ocupa el marco que quedó libre.
+
+69
+00:03:46.460 --> 00:03:50.000 line:88%
+En resumen, la memoria virtual deja correr programas más grandes que la RAM.
+
+70
+00:03:50.020 --> 00:03:54.550 line:88%
+La tabla de marcos dice qué páginas están presentes, con el bit P,
+
+71
+00:03:54.700 --> 00:03:58.540 line:88%
+<c.fix>y el bit D dice si hay que guardarlas en el disco antes de reemplazarlas.</c>
+
+72
+00:03:58.560 --> 00:03:59.880 line:88%
+Y el swap es el respaldo.
+
+73
+00:03:59.900 --> 00:04:02.430 line:88%
+Todo tiene un costo: cada page fault es lento.
+
+74
+00:04:02.560 --> 00:04:04.080 line:88%
+Por eso, en el siguiente video,
+
+75
+00:04:04.100 --> 00:04:08.200 line:88%
+con mi compañero vamos a ver este tema en el simulador.

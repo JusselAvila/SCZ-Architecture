@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:05.110 line:88%
+Volviendo al programa, como habíamos dicho sobre los buses,
+
+2
+00:00:05.550 --> 00:00:10.210 line:88%
+aquí tenemos un ejemplo en vivo, directamente en el programa,
+
+3
+00:00:10.230 --> 00:00:13.120 line:88%
+de cómo se ve este cambio.
+
+4
+00:00:13.270 --> 00:00:16.470 line:88%
+Aquí podemos ver cómo se mueven los buses:
+
+5
+00:00:16.490 --> 00:00:20.440 line:88%
+el bus de control, el bus de direcciones y el bus de datos.
+
+6
+00:00:20.470 --> 00:00:24.530 line:88%
+Dependiendo de qué instrucción se active, se van a activar diferentes
+
+7
+00:00:24.550 --> 00:00:27.610 line:88%
+buses. Aquí se activaron dos, y aquí se activaron los tres
+
+8
+00:00:27.630 --> 00:00:29.130 line:88%
+porque se están usando los tres.
+
+9
+00:00:29.530 --> 00:00:34.710 line:88%
+Ahora, sobre los tri-estados: aquí podemos ver los
+
+10
+00:00:34.730 --> 00:00:38.890 line:88%
+tri-estados de cada operación que se está haciendo.
+
+11
+00:00:38.910 --> 00:00:44.150 line:88%
+Aquí está el estado High-Z (alta impedancia): es cuando no se está
+
+12
+00:00:44.170 --> 00:00:49.430 line:88%
+usando esa parte del componente; queda desconectada del bus.
+
+13
+00:00:49.450 --> 00:00:54.130 line:88%
+<c.fix>Cuando se usa, su Enable pasa a 1 y el buffer pone su valor en el bus;</c>
+
+14
+00:00:54.150 --> 00:00:57.890 line:88%
+<c.fix>ahí dice «conduce». Los que no se usan tienen el Enable en 0</c>
+
+15
+00:00:57.910 --> 00:01:00.760 line:88%
+<c.fix>y quedan en Z (desconectados), no en cero.</c>
+
+16
+00:01:00.790 --> 00:01:05.010 line:88%
+Por último tenemos la micropalabra; aquí se ve la unidad de
+
+17
+00:01:05.030 --> 00:01:09.630 line:88%
+control. En la micropalabra se puede ver qué señales se están
+
+18
+00:01:09.650 --> 00:01:13.070 line:88%
+usando en cada paso del programa.
+
+19
+00:01:13.470 --> 00:01:14.630 line:88%
+Gracias.
