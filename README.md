@@ -1,228 +1,472 @@
-<p align="center"><img src="assets/logo.png" alt="SCZ-Architecture logo" width="170"></p>
-<p align="center"><b>Team SCZ-Architecture</b> · Josue Cartagena · Jussel Avila</p>
+<p align="center"><img src="assets/logo-chapala.png" alt="Logo de Chapala Butchery" width="160"></p>
+<p align="center"><b>Equipo Chapala Butchery</b> · Josue Cartagena · Jussel Avila</p>
 
-# Advanced Computer Architecture Simulator
+# Simulador Avanzado de Arquitectura de Computadoras (CPU de 8 bits) y Computación Cuántica
 
-**SIS-131 Computer Architecture · Second Partial 2/2026 · Universidad Católica Boliviana "San Pablo" (Santa Cruz)**
+**SIS-131 Arquitectura de Computadoras · Examen Final II-2026 · Universidad Católica Boliviana «San Pablo» (Sede Santa Cruz) · Docente: Ing. Paulo César Loayza Carrasco**
 
-[🇪🇸 Versión en español](README.md) · 📥 **Spreadsheet:** [`dist/Simulator_SIS131.ods`](dist/Simulator_SIS131.ods)
+[🇬🇧 English version](README_EN.md) · 🌐 **Portal:** https://jusselavila.github.io/SCZ-Architecture/ · 📥 **Simulador:** [`dist/Simulador_Arquitectura_v1.1.ods`](dist/Simulador_Arquitectura_v1.1.ods) · ⚛️ **Qiskit:** [`quantum/bell_state.py`](quantum/bell_state.py) · 🎞️ **Diapositiva cuántica 3D:** [`slides/quantum_3d.html`](slides/quantum_3d.html)
 
-A LibreOffice Calc workbook with Basic macros that simulates a complete single-core 8-bit computer (1 process, 1 thread) and **animates how every byte moves**: tri-state buses with a control word, L1I/L1D/L2 cache hierarchy, paged virtual memory with page faults and swap, and memory-mapped I/O (keyboard and 8×1 LCD).
+Un libro de LibreOffice Calc con macros que simula una computadora completa de **un solo núcleo, un proceso y un hilo**, con una CPU de 8 bits **microprogramada** bajo arquitectura **Von Neumann pura**. Cada micro-paso del reloj enciende señales de la micro-palabra de control, abre buffers tri-estado, mueve datos por los buses y pasa por la MMU, la memoria virtual paginada, las cachés L1/L2 y la E/S mapeada en memoria (teclado y LCD 8×1). El proyecto se completa con un módulo de computación cuántica en Qiskit.
 
-## Contents
-1. [Architecture](#1-architecture)
-2. [Instruction cycle](#2-instruction-cycle)
-3. [Memory access and page fault](#3-memory-access-and-page-fault)
-4. [Instruction set (ISA)](#4-instruction-set-isa)
-5. [Control word (21 signals)](#5-control-word-21-signals)
-6. [Memory map](#6-memory-map)
-7. [Catalog programs](#7-catalog-programs)
-8. [User manual](#8-user-manual)
-9. [Setup: enable macros](#9-setup-enable-macros)
-10. [Building and testing](#10-building-and-testing)
-11. [Repository layout](#11-repository-layout)
+## Contenido
+1. [Arquitectura general](#1-arquitectura-general)
+2. [Registros](#2-registros)
+3. [Ciclo de instrucción](#3-ciclo-de-instrucción)
+4. [Buses y buffers tri-estado](#4-buses-y-buffers-tri-estado)
+5. [Micro-palabra de control (27 señales + ALU)](#5-micro-palabra-de-control-27-señales--alu)
+6. [Conjunto de instrucciones (ISA)](#6-conjunto-de-instrucciones-isa)
+7. [Jerarquía de memoria](#7-jerarquía-de-memoria)
+8. [E/S mapeada en memoria](#8-es-mapeada-en-memoria)
+9. [Directorio de programas y editor CRUD](#9-directorio-de-programas-y-editor-crud)
+10. [Manual de instalación](#10-manual-de-instalación)
+11. [Manual de operación](#11-manual-de-operación)
+12. [Módulo de computación cuántica](#12-módulo-de-computación-cuántica)
+13. [Metodología: Kanban y Gitflow](#13-metodología-kanban-y-gitflow)
+14. [Estructura del repositorio](#14-estructura-del-repositorio)
+15. [Equipo](#15-equipo)
 
-## 1. Architecture
+## 1. Arquitectura general
 
 ```mermaid
-flowchart LR
-    subgraph CPU["CPU (single core, 8 bits)"]
-        REG["AX BX CX DX"]
-        CTRL["PC IR MAR MDR"]
+flowchart TB
+    subgraph CPU["CPU 8 bits · 1 núcleo · Von Neumann"]
+        REG["AX · BX · CX · DX"]
+        CTL["PC · IR · MAR · MDR · TMP · Z"]
         ALU["ALU + flags ZF CF SF"]
-        UC["Control unit"]
+        UC["Unidad de control microprogramada<br/>27 señales + campo ALU"]
         MMU["MMU"]
-        IB["Internal bus"]
-        REG --- IB
-        CTRL --- IB
-        ALU --- IB
     end
-    L1I["L1I 8 B"]
-    L1D["L1D 8 B"]
-    L2["L2 32 B, 4 lines"]
-    RAM["RAM 256 B, 8 frames x 32 B"]
-    DISK["Disk / swap, 16 pages x 32 B"]
-    KBD["Keyboard queue 8 B in M7"]
-    LCD["LCD 8x1, video buffer 8 B in M7"]
-    BUS["External buses: control, address, data"]
-    CPU --- BUS
-    BUS --- L1I
-    BUS --- L1D
+    L1I["L1I · 8 B"]
+    L1D["L1D · 8 B"]
+    L2["L2 unificada · 32 B<br/>4 líneas × 8 B"]
+    RAM["RAM física · 256 B<br/>8 marcos × 32 B"]
+    SWAP["Memoria virtual (Swap) · 512 B<br/>16 páginas × 32 B"]
+    IO["Marco M7 · E/S mapeada<br/>teclado 8 B · LCD 8 B"]
+    CPU ---|"buses de direcciones, datos y control"| L1I
+    CPU --- L1D
     L1I --- L2
     L1D --- L2
     L2 --- RAM
-    BUS --- RAM
-    RAM --- DISK
-    BUS --- KBD
-    BUS --- LCD
+    RAM ---|"page fault · swap-in / swap-out"| SWAP
+    RAM --- IO
 ```
 
-| Component | Size | Details |
+| Componente | Tamaño | Detalle |
 |---|---|---|
-| Data registers | 4 × 8 bits | AX (accumulator), BX (base), CX (counter), DX (data and I/O) |
-| Control registers | — | PC (9 bits, virtual address), IR (4 bytes), MAR (9 bits), MDR, flags ZF CF SF |
-| L1I / L1D | 8 B each | one 8 B line, TAG = physical base address |
-| L2 | 32 B | 4 lines × 8 B, direct mapped: line = (PA ÷ 8) mod 4 |
-| RAM | 256 B | 8 frames × 32 B; M0–M6 paged, M7 pinned to I/O page 15 |
-| Virtual memory | 512 B | 16 pages × 32 B on disk (swap area) |
-| Keyboard | 8 B | circular queue at PA 0xE0–0xE7 |
-| LCD 8×1 | 8 B | video buffer at PA 0xE8–0xEF |
+| Registros de datos | 4 × 8 bits | AX, BX, CX, DX |
+| Registros de control | — | PC 9 bits, IR 16 bits, MAR 9 bits, MDR 8 bits, TMP y Z de la ALU, flags ZF CF SF |
+| L1I / L1D | 8 B cada una | 1 línea de 8 B; L1I solo código del flujo del PC, L1D solo datos |
+| L2 | 32 B | unificada, 4 líneas × 8 B, totalmente asociativa, reemplazo LRU |
+| RAM | 256 B | 8 marcos × 32 B; M0–M6 paginados, M7 fijo para E/S |
+| Memoria virtual | 512 B | 16 páginas × 32 B en el Swap (disco) |
+| Teclado | 8 B | cola circular en PA 0xE0–0xE7, punteros en 0xF0–0xF2 |
+| LCD 8×1 | 8 B | memoria de video en PA 0xE8–0xEF |
 
-**Policies:** demand paging, LRU or FIFO page replacement, write-through caches without write-allocate, and invalidation of every cache line of an evicted frame.
+**Políticas:** paginación por demanda, reemplazo FIFO o LRU (seleccionable), cachés write-through y swap-out solo de páginas con Dirty = 1.
 
-## 2. Instruction cycle
+## 2. Registros
+
+| Registro | Ancho | Uso |
+|---|---|---|
+| AX | 8 bits | Acumulador: resultados de la ALU y E/S |
+| BX | 8 bits | Base: segundo operando |
+| CX | 8 bits | Contador: lo usa `LOOP` |
+| DX | 8 bits | Datos y periféricos de E/S |
+| PC | 9 bits | Contador de programa (dirección virtual) |
+| IR | 16 bits | Registro de instrucción (IRH:IRL) |
+| MAR | 9 bits | Dirección virtual hacia la MMU y el bus de direcciones |
+| MDR | 8 bits | Puente entre el bus interno y el bus de datos |
+| TMP | 8 bits | Operando A de la ALU |
+| Z | 8 bits | Resultado registrado de la ALU |
+| Flags | 3 bits | ZF (cero), CF (acarreo/préstamo), SF (signo, bit 7) |
+
+## 3. Ciclo de instrucción
+
+El ciclo canónico tiene cuatro fases: **Fetch** (búsqueda), **Decode** (decodificación), **Execute** (ejecución) y **Store / Writeback** (el resultado se guarda en un registro o en memoria). Como cada instrucción ocupa 2 bytes y el bus de datos es de 8 bits, la búsqueda lee dos bytes en 6 micro-pasos.
 
 ```mermaid
 flowchart TD
-    A["T1: MAR <- PC"] --> B["T2: MMU translates VA to PA"]
-    B --> C{"Page present?"}
-    C -- "no" --> PF["Page fault: load page from disk"]
-    PF --> B
-    C -- "yes" --> D{"Line in L1I?"}
-    D -- "hit" --> F["MDR <- 4 bytes"]
-    D -- "miss" --> E{"Line in L2?"}
-    E -- "hit" --> E1["L2 -> L1I"]
-    E -- "miss" --> E2["RAM -> L2 -> L1I"]
-    E1 --> F
-    E2 --> F
-    F --> G["T3: IR <- MDR"]
-    G --> H["T4: PC <- PC + 4"]
-    H --> I["Decode and execute"]
-    I --> J{"HLT?"}
+    A["T0 · MAR ← PC<br/>En_PC, Ld_MAR"] --> B["T1 · MDR ← M[MAR] · PC ← PC + 1<br/>Mem_R, Inc_PC"]
+    B --> M{"MMU: ¿página presente?"}
+    M -- "no (P = 0)" --> PF["Page fault: FIFO / LRU<br/>swap-out si Dirty = 1 · swap-in de 32 B"]
+    PF --> M
+    M -- "sí" --> C{"¿Hit en L1I?"}
+    C -- "miss" --> L["L2 → (miss) RAM → L1I"]
+    C -- "hit" --> D["T2 · IR[15:8] ← MDR<br/>En_MDR, Ld_IRH"]
+    L --> D
+    D --> E["T3 · MAR ← PC · T4 · MDR ← M[MAR], PC ← PC + 1"]
+    E --> F["T5 · IR[7:0] ← MDR<br/>En_MDR, Ld_IRL · decodificar"]
+    F --> G["Ejecutar: micro-pasos del opcode (ROM de microcódigo)"]
+    G --> J{"¿HLT?"}
     J -- "no" --> A
-    J -- "yes" --> K["CPU halted"]
+    J -- "sí" --> K["CPU detenida"]
 ```
 
-## 3. Memory access and page fault
+Ciclos por instrucción = 6 de búsqueda + pasos de ejecución (columna «Ciclos» de la ISA).
+
+## 4. Buses y buffers tri-estado
+
+- **Bus de direcciones** (unidireccional): la CPU pone la dirección del MAR; la memoria o el periférico la leen. 9 bits de dirección virtual.
+- **Bus de datos** (bidireccional): transporta datos e instrucciones entre el MDR y la memoria/E/S.
+- **Bus de control**: líneas RD (`Mem_R`), WR (`Mem_W`), IO/M̄ (`IO`), reloj y reset.
+- **Dualidad de buses**: el **bus interno** de la CPU une AX..DX, ALU (TMP/Z), PC, IR, MAR y MDR; el **bus externo** une la CPU con las cachés, la RAM y la E/S.
+- **Buffer tri-estado**: cada módulo que emite a un bus lo hace a través de un buffer con tres estados: `1`, `0` y **alta impedancia (Z)**. Con Enable = 1 el buffer conduce su valor; con Enable = 0 queda en Z, como desconectado.
+- **Regla de oro**: en cada micro-paso **un solo emisor** tiene Enable = 1 en cada bus; los demás quedan en High-Z. La unidad de control detecta el **CONFLICTO DE BUS** si una fila del microcódigo activa dos emisores (por ejemplo `En_PC,En_AX,Ld_MAR`).
+
+## 5. Micro-palabra de control (27 señales + ALU)
+
+La unidad de control es **microprogramada**: lee una ROM de microcódigo (hoja `Microcodigo`, editable en vivo) y en cada micro-paso emite una micro-palabra de **27 bits** más un **campo ALU de 4 bits**.
+
+**Especificación formal**
+
+- CW = (b0, b1, …, b26) ∈ {0,1}²⁷ y ALU ∈ {0, …, 9}.
+- Emisores del bus interno: E = {En_PC, En_MDR, En_IR, En_ALU, En_AX, En_BX, En_CX, En_DX}. Restricción: Σ_{e∈E} CW[e] ≤ 1. En el bus de datos emite el MDR (`Mem_W`) o el teclado (`En_KBD`), nunca ambos.
+- Valor del bus = salida del único emisor con En = 1; si ninguno, el bus queda en Z.
+- `Ld_X` = 1 ⇒ X ← bus en el flanco del reloj. `Inc_PC` = 1 ⇒ PC ← PC + 1.
+- Campo ALU: 0 PASS · 1 ADD · 2 SUB · 3 AND · 4 OR · 5 XOR · 6 INC · 7 DEC · 8 SHL · 9 SHR.
+
+| Bit | Señal | Tipo | Función cuando vale 1 |
+|---|---|---|---|
+| 0 | `En_PC` | Enable (tri-estado) | PC emite su valor al bus interno |
+| 1 | `Ld_PC` | Carga | PC carga el valor del bus interno (salto) |
+| 2 | `Inc_PC` | Carga | PC ← PC + 1 |
+| 3 | `Ld_MAR` | Carga | MAR carga la dirección del bus interno |
+| 4 | `Mem_R` | Control | ciclo de lectura (RD = 1): memoria/E/S → bus de datos → MDR |
+| 5 | `Mem_W` | Control | ciclo de escritura (WR = 1): MDR → bus de datos → memoria/E/S |
+| 6 | `IO` | Control | IO/M̄ = 1: el ciclo va a un periférico, no a memoria |
+| 7 | `Ld_MDR` | Carga | MDR carga desde el bus interno |
+| 8 | `En_MDR` | Enable (tri-estado) | MDR emite al bus interno |
+| 9 | `Ld_IRH` | Carga | IR[15:8] carga desde el bus interno |
+| 10 | `Ld_IRL` | Carga | IR[7:0] carga desde el bus interno |
+| 11 | `En_IR` | Enable (tri-estado) | IR emite su operando (A8:IR[7:0]) al bus interno |
+| 12 | `Ld_TMP` | Carga | TMP (operando A de la ALU) carga desde el bus |
+| 13 | `Ld_Z` | Carga | Z ← resultado de la ALU (TMP op bus) |
+| 14 | `En_ALU` | Enable (tri-estado) | Z (salida de la ALU) emite al bus interno |
+| 15 | `Ld_FLG` | Carga | ZF, CF, SF ← flags de la ALU |
+| 16 | `Ld_AX` | Carga | AX carga desde el bus interno |
+| 17 | `En_AX` | Enable (tri-estado) | AX emite al bus interno |
+| 18 | `Ld_BX` | Carga | BX carga desde el bus interno |
+| 19 | `En_BX` | Enable (tri-estado) | BX emite al bus interno |
+| 20 | `Ld_CX` | Carga | CX carga desde el bus interno |
+| 21 | `En_CX` | Enable (tri-estado) | CX emite al bus interno |
+| 22 | `Ld_DX` | Carga | DX carga desde el bus interno |
+| 23 | `En_DX` | Enable (tri-estado) | DX emite al bus interno |
+| 24 | `En_KBD` | Enable (tri-estado) | el teclado emite la tecla al bus de datos (tri-estado) |
+| 25 | `Ld_LCD` | Carga | el LCD carga el dato del bus de datos |
+| 26 | `HLT` | Control | detiene la CPU |
+
+**Microprogramas de ejemplo** (vector en el orden b0 = En_PC … b26 = HLT; R1/R2 se sustituyen por el registro decodificado del IR)
+
+**FETCH**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| T0 | `En_PC, Ld_MAR` | — | `100100000000000000000000000` | MAR ← PC |
+| T1 | `Mem_R, Inc_PC` | — | `001010000000000000000000000` | MDR ← M[MAR] (L1I) ; PC ← PC + 1 |
+| T2 | `En_MDR, Ld_IRH` | — | `000000001100000000000000000` | IR[15:8] ← MDR |
+| T3 | `En_PC, Ld_MAR` | — | `100100000000000000000000000` | MAR ← PC |
+| T4 | `Mem_R, Inc_PC` | — | `001010000000000000000000000` | MDR ← M[MAR] (L1I) ; PC ← PC + 1 |
+| T5 | `En_MDR, Ld_IRL` | — | `000000001010000000000000000` | IR[7:0] ← MDR ; decodificar |
+
+**MOV AX, [0x060]**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| 0 | `En_IR, Ld_MAR` | — | `000100000001000000000000000` | MAR ← IR.dir |
+| 1 | `Mem_R` | — | `000010000000000000000000000` | MDR ← M[MAR] (MMU + L1D/L2) |
+| 2 | `En_MDR, Ld_AX` | — | `000000001000000010000000000` | AX ← MDR |
+
+**ADD AX, BX**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| 0 | `En_AX, Ld_TMP` | — | `000000000000100001000000000` | TMP ← AX |
+| 1 | `En_BX, Ld_Z, Ld_FLG` | ADD | `000000000000010100010000000` | Z ← TMP + BX ; FLAGS |
+| 2 | `En_ALU, Ld_AX` | — | `000000000000001010000000000` | AX ← Z |
+
+**LOOP vuelta**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| 0 | `En_CX, Ld_TMP` | — | `000000000000100000000100000` | TMP ← CX |
+| 1 | `Ld_Z` | DEC | `000000000000010000000000000` | Z ← TMP − 1 |
+| 2 | `En_ALU, Ld_CX` | — | `000000000000001000001000000` | CX ← Z |
+| 3 | `En_IR, Ld_PC` | — | `010000000001000000000000000` | Z ≠ 0: PC ← IR.dir |
+
+**IN DX, [KBD]**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| 0 | `IO, Mem_R, En_KBD` | — | `000010100000000000000000100` | MDR ← KBD |
+| 1 | `En_MDR, Ld_DX, Ld_FLG` | PASS | `000000001000000100000010000` | DX ← MDR ; ZF ← (MDR = 0) |
+
+**OUT [LCD], AX**
+
+| Paso | Señales activas | ALU | Vector b0…b26 | Micro-operación |
+|---|---|---|---|---|
+| 0 | `En_AX, Ld_MDR` | — | `000000010000000001000000000` | MDR ← AX |
+| 1 | `IO, Mem_W, Ld_LCD` | — | `000001100000000000000000010` | LCD ← MDR |
+
+
+## 6. Conjunto de instrucciones (ISA)
+
+Formato fijo de **16 bits (2 bytes)**:
+
+| Byte 0 (IR[15:8]) | | | Byte 1 (IR[7:0]) |
+|---|---|---|---|
+| bits 7–3: **opcode** (0–31) | bits 2–1: **R1** (00 = AX, 01 = BX, 10 = CX, 11 = DX) | bit 0: **A8** (bit 8 de la dirección) | inmediato de 8 bits · dirección[7:0] · R2 en los bits 1–0 |
+
+Dirección virtual de 9 bits = A8 : byte 1. Ejemplo: `MOV AX, [0x123]` → byte 0 = `00011|00|1` = `0x19`, byte 1 = `0x23`.
+
+**Formatos:** N (sin operandos) · R (registro) · RI (registro, inmediato) · RR (registro, registro) · RM (registro ← memoria) · MR (memoria ← registro) · A (dirección de salto) · IN · OUT.
+
+| Opcode | Bin | Sintaxis | Formato | Ejemplo | Código máquina | Flags | Ciclos | Efecto (RTL) |
+|---|---|---|---|---|---|---|---|---|
+| `00` | `00000` | `NOP` | N | `NOP` | `00 00` | — | 7 | sin operación |
+| `01` | `00001` | `MOV r, imm` | RI | `MOV CX, 2` | `0C 02` | — | 7 | r ← imm |
+| `02` | `00010` | `MOV r, r2` | RR | `MOV CX, BX` | `14 01` | — | 7 | r ← r2 |
+| `03` | `00011` | `MOV r, [dir]` | RM | `MOV AX, [0x060]` | `18 60` | — | 9 | r ← M[dir] (MMU + L1D/L2) |
+| `04` | `00100` | `MOV [dir], r` | MR | `MOV [0x120], AX` | `21 20` | — | 9 | M[dir] ← r (write-through, Dirty = 1) |
+| `05` | `00101` | `ADD r, r2` | RR | `ADD AX, BX` | `28 01` | Z C S | 9 | r ← r + r2 |
+| `06` | `00110` | `ADD r, imm` | RI | `ADD AX, 1` | `30 01` | Z C S | 9 | r ← r + imm |
+| `07` | `00111` | `SUB r, r2` | RR | `SUB AX, BX` | `38 01` | Z C S | 9 | r ← r − r2 (CF = préstamo) |
+| `08` | `01000` | `SUB r, imm` | RI | `SUB CX, 1` | `44 01` | Z C S | 9 | r ← r − imm |
+| `09` | `01001` | `CMP r, r2` | RR | `CMP AX, BX` | `48 01` | Z C S | 8 | flags ← r − r2 (no guarda) |
+| `0A` | `01010` | `CMP r, imm` | RI | `CMP DX, 0` | `56 00` | Z C S | 8 | flags ← r − imm (no guarda) |
+| `0B` | `01011` | `INC r` | R | `INC BX` | `5A 00` | Z S | 9 | r ← r + 1 |
+| `0C` | `01100` | `DEC r` | R | `DEC CX` | `64 00` | Z S | 9 | r ← r − 1 |
+| `0D` | `01101` | `AND r, r2` | RR | `AND AX, BX` | `68 01` | Z C S | 9 | r ← r AND r2 |
+| `0E` | `01110` | `OR r, r2` | RR | `OR AX, BX` | `70 01` | Z C S | 9 | r ← r OR r2 |
+| `0F` | `01111` | `XOR r, r2` | RR | `XOR AX, AX` | `78 00` | Z C S | 9 | r ← r XOR r2 |
+| `10` | `10000` | `JMP dir` | A | `JMP 0x000` | `80 00` | — | 7 | PC ← dir |
+| `11` | `10001` | `JZ dir` | A | `JZ 0x010` | `88 10` | — | 7 | si ZF = 1: PC ← dir |
+| `12` | `10010` | `JNZ dir` | A | `JNZ 0x004` | `90 04` | — | 7 | si ZF = 0: PC ← dir |
+| `13` | `10011` | `JC dir` | A | `JC 0x020` | `98 20` | — | 7 | si CF = 1: PC ← dir |
+| `14` | `10100` | `JNC dir` | A | `JNC 0x020` | `A0 20` | — | 7 | si CF = 0: PC ← dir |
+| `15` | `10101` | `JS dir` | A | `JS 0x020` | `A8 20` | — | 7 | si SF = 1: PC ← dir |
+| `16` | `10110` | `LOOP dir` | A | `LOOP 0x002` | `B0 02` | — | 10 | CX ← CX − 1; si CX ≠ 0: PC ← dir |
+| `17` | `10111` | `IN r, [KBD]` | IN | `IN DX, [KBD]` | `BE 00` | Z S | 8 | r ← tecla de la cola (0 y ZF = 1 si está vacía) |
+| `18` | `11000` | `OUT [LCD], r` | OUT | `OUT [LCD], AX` | `C0 00` | — | 8 | LCD ← r (12 = limpiar pantalla) |
+| `19` | `11001` | `SHL r` | R | `SHL AX` | `C8 00` | Z C S | 9 | r ← r << 1 (CF = bit 7) |
+| `1A` | `11010` | `SHR r` | R | `SHR AX` | `D0 00` | Z C S | 9 | r ← r >> 1 (CF = bit 0) |
+| `1B` | `11011` | `AND r, imm` | RI | `AND AX, 0x0F` | `D8 0F` | Z C S | 9 | r ← r AND imm |
+| `1C` | `11100` | `OR r, imm` | RI | `OR AX, 0x20` | `E0 20` | Z C S | 9 | r ← r OR imm |
+| `1D` | `11101` | `XOR r, imm` | RI | `XOR AX, 0xFF` | `E8 FF` | Z C S | 9 | r ← r XOR imm |
+| `1F` | `11111` | `HLT` | N | `HLT` | `F8 00` | — | 7 | detiene la CPU |
+
+El opcode `0x1E` no se usa.
+
+**Modos de direccionamiento**
+
+| Modo | Ejemplo | Operando |
+|---|---|---|
+| Inmediato | `MOV CX, 5` | el byte 1 de la instrucción |
+| Registro | `ADD AX, BX` | R2 en los bits 1–0 del byte 1 |
+| Directo (absoluto) | `MOV AX, [0x060]` | dirección virtual A8:byte 1, traducida por la MMU |
+| E/S mapeada | `IN DX, [KBD]` · `OUT [LCD], AX` | página 15 (marco M7) |
+| Salto absoluto | `JNZ vuelta` · `LOOP vuelta` | PC ← A8:byte 1 |
+| Implícito | `NOP` · `HLT` | sin operandos |
+
+**Sintaxis del ensamblador:** etiquetas `nombre:` (la etiqueta `inicio:` fija el PC inicial), comentarios con `;`, números decimales (`42`), hexadecimales (`0x2A` o `2Ah`), binarios (`0b101010`), caracteres (`'A'`), etiqueta y etiqueta+n. Directivas: `ORG dir` · `DB v1, v2, "texto"` · `NOMBRE EQU valor`.
+
+```asm
+inicio:  MOV CX, 3        ; 0C 03
+         MOV AX, 0        ; 08 00
+         MOV BX, 5        ; 0A 05
+vuelta:  ADD AX, BX       ; 28 01
+         LOOP vuelta      ; B0 06
+         MOV [res], AX    ; 20 60
+         HLT              ; F8 00
+         ORG 0x060
+res:     DB 0             ; AX = 15
+```
+
+## 7. Jerarquía de memoria
+
+### 7.1 Cachés L1I, L1D y L2
+- **L1I** (8 B, 1 línea): solo instrucciones del flujo del PC. **L1D** (8 B, 1 línea): solo datos.
+- **L2** unificada (32 B = 4 líneas × 8 B), totalmente asociativa con reemplazo LRU, entre L1 y la RAM.
+- Indicadores **HIT** (verde) y **MISS** (rojo), contadores acumulados y **Hit Rate** = aciertos / accesos × 100 %, para observar la localidad espacial (líneas de 8 B) y temporal (bucles).
+- Escritura **write-through**: `MOV [dir], r` escribe en caché y en RAM y marca la página con Dirty = 1. La página 15 (E/S) no se guarda en caché.
+
+### 7.2 Memoria física y virtual
+
+| Espacio | Rango | Contenido |
+|---|---|---|
+| Virtual (Swap) | VA 0x000–0x1DF | Páginas 0–14: código y datos, paginados por demanda |
+| Virtual | VA 0x1E0–0x1FF | Página 15: E/S mapeada, fija en el marco 7, no cacheable · `KBD = 0x1E0`, `LCD = 0x1E8` |
+| Física (RAM) | PA 0x00–0xDF | Marcos M0–M6 disponibles para paginación (FIFO / LRU) |
+| Física, M7 | PA 0xE0–0xE7 | Cola circular del teclado (8 B) |
+| Física, M7 | PA 0xE8–0xEF | Memoria de video del LCD 8×1 (8 B) |
+| Física, M7 | PA 0xF0 / 0xF1 / 0xF2 | Head / Tail / Cantidad de la cola del teclado |
+
+**Traducción:** `VPN = VA ÷ 32` · `offset = VA mod 32` · `PA = PFN × 32 + offset`.
+
+**Tabla de marcos** (16 entradas): VPN, bit Presente (P), marco físico (PFN), bit Dirty (D) y bit de Referencia (R).
+
+### 7.3 Fallo de página (page fault)
 
 ```mermaid
 sequenceDiagram
     participant CPU
     participant MMU
-    participant PT as Page table
+    participant TM as Tabla de marcos
     participant RAM
-    participant DISK as Disk (swap)
-    CPU->>MMU: virtual address VA
-    MMU->>PT: page = VA / 32
+    participant SW as Swap (disco)
+    CPU->>MMU: dirección virtual VA
+    MMU->>TM: VPN = VA ÷ 32
     alt P = 1
-        PT-->>MMU: frame
-    else P = 0 (page fault)
-        PT-->>CPU: trap, instruction suspended
-        Note over PT,RAM: free frame, or victim chosen by LRU / FIFO
-        RAM->>DISK: swap-out (only if the victim is dirty, D = 1)
-        DISK->>RAM: swap-in of the 32 B page
-        PT-->>MMU: P = 1, frame updated
+        TM-->>MMU: marco (PFN)
+    else P = 0 · page fault
+        TM-->>CPU: se detiene el reloj y se resalta la alerta
+        Note over TM,RAM: marco libre o víctima elegida por FIFO / LRU
+        RAM->>SW: swap-out solo si la víctima tiene Dirty = 1
+        SW->>RAM: swap-in del bloque de 32 B
+        TM-->>MMU: P = 1, PFN actualizado · se invalidan las líneas de caché del marco
     end
-    MMU->>RAM: PA = frame x 32 + offset
-    RAM-->>CPU: data through L2 and L1D
+    MMU->>RAM: PA = PFN × 32 + offset
+    RAM-->>CPU: dato por L2 y L1D · se reanuda la instrucción
 ```
 
-## 4. Instruction set (ISA)
+**FIFO** expulsa la página que entró primero; **LRU** expulsa la menos usada recientemente. En el programa 3, LRU conserva la página del código y FIFO la expulsa, por eso FIFO produce más fallos.
 
-Fixed 4-byte format: **byte 0** opcode · **byte 1** register (AX=0, BX=1, CX=2, DX=3) · **byte 2** source register or high bit of the address · **byte 3** immediate or low byte of the address. Virtual addresses are 9 bits (0x000–0x1DF).
+## 8. E/S mapeada en memoria
 
-| Opcode | Mnemonic | Example | Effect | Flags |
-|---|---|---|---|---|
-| 00 | `NOP` | `NOP` | nothing | — |
-| 01 | `MOV r, imm` | `MOV CX, 5` | r ← immediate | — |
-| 02 | `MOV r, r2` | `MOV CX, BX` | r ← r2 | — |
-| 03 | `MOV r, [addr]` | `MOV AX, [0x040]` | r ← M[addr] through MMU, L1D, L2, RAM | — |
-| 04 | `MOV [addr], r` | `MOV [0x042], DX` | M[addr] ← r (write-through, D=1) | — |
-| 05 | `ADD r, r2` | `ADD DX, AX` | r ← r + r2 | ZF CF SF |
-| 06 | `ADD r, imm` | `ADD AX, 1` | r ← r + imm | ZF CF SF |
-| 07 | `SUB r, r2` | `SUB AX, BX` | r ← r − r2 | ZF CF SF |
-| 08 | `SUB r, imm` | `SUB CX, 1` | r ← r − imm | ZF CF SF |
-| 09 | `INC r` | `INC BX` | r ← r + 1 | ZF SF |
-| 0A | `DEC r` | `DEC CX` | r ← r − 1 | ZF SF |
-| 0B | `CMP r, r2` | `CMP AX, BX` | r − r2, result not stored | ZF CF SF |
-| 0C | `CMP r, imm` | `CMP DX, 0` | r − imm, result not stored | ZF CF SF |
-| 0D | `JMP addr` | `JMP NEXT` | PC ← addr | — |
-| 0E | `JZ addr` | `JZ DONE` | if ZF = 1: PC ← addr | — |
-| 0F | `JNZ addr` | `JNZ LOOP` | if ZF = 0: PC ← addr | — |
-| 13 | `JC addr` | `JC BIGGER` | if CF = 1: PC ← addr | — |
-| 10 | `IN r, [KBD]` | `IN DX, [KBD]` | r ← next key of the queue; ZF = 1 if empty | ZF |
-| 11 | `OUT [LCD], r` | `OUT [LCD], DX` | character → video buffer → LCD | — |
-| 12 | `HLT` | `HLT` | stops the CPU | — |
+- **Teclado**: cola circular de 8 B en PA 0xE0–0xE7 con punteros Head, Tail y Cantidad en 0xF0–0xF2. `IN r, [KBD]` activa `IO, Mem_R, En_KBD`: la tecla viaja por el bus de datos al MDR y luego al registro. Si la cola está vacía devuelve 0 y ZF = 1 (espera activa con `JZ`).
+- **LCD 8×1**: memoria de video de 8 B en PA 0xE8–0xEF. `OUT [LCD], r` hace `MDR ← r` y luego `IO, Mem_W, Ld_LCD`. El valor 12 limpia la pantalla.
 
-Examples: `MOV BX, 7` → `01 01 00 07` · `MOV AX, [0x040]` → `03 00 00 40` · `HLT` → `12 00 00 00`.
+## 9. Directorio de programas y editor CRUD
 
-Assembler syntax: `LABEL:` for jumps, `;` comments, numbers in decimal, `0x..`, `..h` or `'c'`, and `.DATA addr, v1, v2, …` to place data.
-
-## 5. Control word (21 signals)
-
-On every micro-step the control unit emits a 21-bit vector, in this order:
-
-`En_PC Ld_PC Ld_MAR Mem_R Mem_W IO Ld_MDR En_MDR Ld_IR En_IR En_ALU Ld_AX En_AX Ld_BX En_BX Ld_CX En_CX Ld_DX En_DX En_KBD Ld_LCD`
-
-| Group | Signals | Meaning |
+| # | Programa | Qué demuestra |
 |---|---|---|
-| Output enable (tri-state) | `En_PC`, `En_IR`, `En_MDR`, `En_ALU`, `En_AX`, `En_BX`, `En_CX`, `En_DX`, `En_KBD` | the component drives the bus; **only one at a time**, the rest stay in high impedance (Z) |
-| Register load | `Ld_PC`, `Ld_MAR`, `Ld_MDR`, `Ld_IR`, `Ld_AX`, `Ld_BX`, `Ld_CX`, `Ld_DX`, `Ld_LCD` | the component latches the value on the bus |
-| Control bus | `Mem_R`, `Mem_W`, `IO` | memory read, memory write, I/O cycle |
+| 1 | Aritmética con bucles | A × B por sumas sucesivas (A y B se eligen en el Panel), suma 1..5, `LOOP`, `CMP`, `JC`; muestra R = resultado en el LCD |
+| 2 | Teclado con eco en LCD | lee 8 teclas de la cola con `IN` y espera activa, y las repite en el LCD |
+| 3 | Accesos dispersos (Page Faults) | toca 10 páginas con 7 marcos libres: fallos de página, víctimas FIFO/LRU |
+| 4 | Saludo en LCD | programa corto: escribe HOLA |
+| 5 | Ejercicio CACHÉ (L1I, L1D, L2) | localidad espacial y temporal, hit rate |
+| 6 | Ejercicio SWAP | Dirty, swap-out y swap-in |
+| 7 | Ejercicio BUSES tri-estado | un tipo de transferencia por instrucción, un solo emisor |
+| 8 | Ejercicio ENTRADA / SALIDA | teclado y LCD mapeados en memoria |
+| 9 | Cuenta regresiva | bucle decreciente con `DEC CX` y `JNZ` |
+| 10 | (libre) | espacio para un programa propio |
 
-Example, `MOV CX, BX`: `En_BX = 1`, `Ld_CX = 1`, every other signal 0 → vector `000000000000001100000` (positions follow the order above).
+El editor de la hoja **Programas** tiene operaciones **CRUD** completas:
+1. **Crear**: `+ Nuevo programa` deja el editor vacío para escribir desde cero.
+2. **Leer / Editar**: escriba el número y pulse `Abrir en el editor`; modifique las líneas (una instrucción por fila) y pulse `Guardar editor en catálogo` (persistente).
+3. **Borrar**: `Borrar del catálogo` pide confirmación.
+4. **Ejecutar**: `Verificar sintaxis` marca ✓ o el error en cada línea; `Ensamblar y cargar en memoria` genera el código máquina (columnas Dir. y Hex) y la tabla de símbolos; `Ensamblar y EJECUTAR` lo corre en el Panel.
 
-## 6. Memory map
+![Directorio de programas y editor CRUD](docs/img/editor-crud.jpg)
 
-| Space | Range | Content |
+![Programa propio que escribe CHAPALA en el LCD](docs/img/programa-chapala.jpg)
+
+## 10. Manual de instalación
+
+1. Instale **LibreOffice 7.x** o superior (Windows, macOS o Linux).
+2. Abra **Herramientas › Opciones › LibreOffice › Seguridad › Seguridad de macros** y elija **Medio**.
+3. Descargue [`dist/Simulador_Arquitectura_v1.1.ods`](dist/Simulador_Arquitectura_v1.1.ods) y ábralo.
+4. Pulse **Habilitar macros** en el aviso amarillo. Sin macros los botones no responden.
+
+## 11. Manual de operación
+
+1. En el **Panel** elija `Programa #` y pulse **Cargar ▶**: el programa se ensambla y se copia al Swap (la RAM empieza vacía).
+2. Para el programa 1 escriba A y B (0–255) en **DATOS DE ENTRADA**.
+3. Avance con **Micro-paso** (un ciclo de reloj), **Instrucción** (búsqueda + ejecución) o **Run** (continuo); **Pausa** detiene, **Velocidad (ms)** controla la animación (0 = máximo) y **↺ Reset** reinicia limpio. **Vaciar cachés** invalida L1 y L2.
+4. Observe la micro-palabra iluminada, los cables (verde = emite, ámbar = carga, gris = Hi-Z), la MMU, la tabla de marcos (rojo = page fault), las cachés (HIT/MISS) y la bitácora.
+5. Para el programa 2, pulse Run; cuando el estado diga **ESPERA TECLADO**, escriba en «Escriba:» y pulse **Enviar ▶**.
+6. Las alertas muestran accesos fuera de rango e instrucciones desconocidas; un conflicto de bus detiene la UC.
+
+**Leyenda de colores:** verde = buffer con Enable = 1 · ámbar = Load = 1 · gris = alta impedancia · naranja = bloque en transferencia · violeta = página víctima · amarillo = último byte accedido · azul = página/marco/instrucción en uso.
+
+**Hojas del archivo:** Panel · Programas · Memoria · Guía · ISA · Microcódigo · Catálogo · Estado · Bitácora.
+
+![Panel del simulador](docs/img/panel.jpg)
+
+## 12. Módulo de computación cuántica
+
+### 12.1 Fundamentos
+- **Qubit**: |ψ⟩ = α|0⟩ + β|1⟩ con |α|² + |β|² = 1; sus estados son puntos de la **esfera de Bloch**.
+- **Superposición**: n qubits describen 2ⁿ amplitudes a la vez (300 qubits ≈ 2 × 10⁹⁰ > ~10⁸⁰ átomos del universo observable).
+- **Compuertas unitarias reversibles** (U†U = I): Pauli-X `[[0,1],[1,0]]`, Y, Z `[[1,0],[0,−1]]`, Hadamard H = 1/√2 `[[1,1],[1,−1]]`, S = diag(1, i), T = diag(1, e^{iπ/4}) y CNOT.
+- **Entrelazamiento**: estado de Bell |Φ⁺⟩ = (|00⟩ + |11⟩)/√2.
+- **Medición destructiva**: colapsa el estado a 0 o 1 con probabilidad |α|² y |β|².
+
+### 12.2 Hardware
+
+| | Transmón (superconductor) | Ion atrapado |
 |---|---|---|
-| Virtual (disk) | 0x000–0x1FF | 16 pages × 32 B; code starts at 0x000 |
-| Physical (RAM) | 0x00–0xDF | frames M0–M6 (paged) |
-| Physical (RAM) | 0xE0–0xE7 | keyboard queue (M7) |
-| Physical (RAM) | 0xE8–0xEF | LCD video buffer (M7) |
+| T₁ de referencia | ≈ 157 µs (IBM Torino) | ≈ 100 s (IonQ Aria-1) |
+| Compuerta de 2 qubits | ≈ 0,1 µs | ≈ 600 µs |
+| Conectividad | vecinos en el chip | todos con todos |
+| Entorno | refrigerador de dilución a 10–15 mK | vacío y láseres |
 
-Translation: `page = VA ÷ 32`, `offset = VA mod 32`, `PA = frame × 32 + offset`.
+- **Decoherencia**: T₁ = tiempo en que el qubit pierde energía; T₂ ≤ 2·T₁ = tiempo en que pierde la fase.
+- **Criogenia por dilución** (helio-3 en helio-4): 300 K → ≈ 50 K → 4 K (−269 °C) → ≈ 0,8 K → ≈ 100 mK → 10–15 mK en la cámara de mezcla. Un fotón de 5 GHz equivale a h·f/k_B ≈ 0,24 K, por eso el chip debe estar mucho más frío.
+- **Arquitectura híbrida**: la CPU host clásica (Python + Qiskit) compila el circuito, la electrónica de control envía pulsos de microondas a la QPU criogénica y la lectura devuelve los conteos a la CPU.
 
-## 7. Catalog programs
+```mermaid
+flowchart LR
+    H["CPU host clásica<br/>Python + Qiskit"] -->|circuito compilado| C["Electrónica de control<br/>pulsos de microondas"]
+    C -->|cables coaxiales| Q["QPU · transmones<br/>10–15 mK"]
+    Q -->|lectura| R["Amplificación y digitalización"]
+    R -->|conteos 00 · 11| H
+```
 
-| Program | What it shows | Expected result |
+| | Simulador Von Neumann | Computador cuántico |
 |---|---|---|
-| **P1 Sequential multiplication** | A × B by repeated addition with AX, BX, CX, DX and a loop; A and B come from the inputs panel | `7 x 5 = 35`, 3 page faults |
-| **P2 Keyboard → LCD** | each key travels queue → bus → DX → bus → video buffer → LCD | the typed text on the LCD |
-| **P3 Memory fill and swap** | scattered accesses fill the 7 frames and then force replacements | 11 page faults, 3 swap-outs, CX = AA |
-| **EDITOR** | free code; sample writes `HOLA` on the LCD | `HOLA` |
+| Unidad | bit: 0 o 1 | qubit: α\|0⟩ + β\|1⟩ |
+| Operaciones | micro-palabra sobre buses | pulsos de microondas (compuertas) |
+| Lectura | no destruye el dato | medir colapsa el estado |
+| Resultado | determinista | probabilístico (muchas ejecuciones) |
+| Temperatura | ambiente | 10–15 mK |
 
-## 8. User manual
-
-1. Open `dist/Simulator_SIS131.ods` with macros enabled (section 9).
-2. Choose **Speed** (1 = very slow, 5 = instant), **Animate fetch** (YES/NO) and **Page replacement** (LRU/FIFO).
-3. Press **P1**, **P2** or **P3**. The program is assembled and loaded into the disk; RAM stays empty.
-4. For P1, type A and B in **PROGRAM 1 INPUTS**. For P2, type up to 8 letters in the yellow **KEYBOARD** box.
-5. Press **▶ Step** (one instruction) or **▶▶ Run** (until `HLT`). **■ Stop** pauses, **⟲ Reset** reloads.
-6. Watch the yellow token on the buses, the HIT/MISS indicators, the page table, the swap timeline and the control word.
-7. To change code: edit the lines in the **PROGRAMS** sheet (press Enter in each cell) and load again. Always use labels in jumps.
-
-Colors: blue = data bus, pink = address bus, orange = control bus; every virtual page keeps the same color on disk, in RAM, in the caches and in the timeline.
-
-## 9. Setup: enable macros
-
-1. LibreOffice 7.x or newer.
-2. **Tools › Options › LibreOffice › Security › Macro Security** → **Medium**.
-3. Reopen the file and choose **Enable Macros**.
-4. If the buttons do not respond, turn off **Design Mode** (Form toolbar).
-
-## 10. Building and testing
-
-The workbook is generated from the sources:
+### 12.3 Código: estado de Bell en Qiskit
 
 ```bash
-python3 build/build.py          # writes dist/Simulator_SIS131.ods
-python3 tests/run_tests.py      # headless regression tests
+pip install -r quantum/requirements.txt
+python quantum/bell_state.py
 ```
 
-On Windows use the Python bundled with LibreOffice: `"C:\Program Files\LibreOffice\program\python.exe" build\build.py`.
+El script [`quantum/bell_state.py`](quantum/bell_state.py) aplica H a q0, CNOT(0, 1), una barrera y la medición, y simula **1024 shots** en `AerSimulator`.
 
-## 11. Repository layout
+```
+     ┌───┐      ░ ┌─┐
+q_0: ┤ H ├──■───░─┤M├───
+     └───┘┌─┴─┐ ░ └╥┘┌─┐
+q_1: ─────┤ X ├─░──╫─┤M├
+          └───┘ ░  ║ └╥┘
+c: 2/══════════════╩══╩═
+                   0  1
+```
 
-| Path | Content |
+Resultado esperado: **P(00) ≈ 50 %, P(11) ≈ 50 %, P(01) = P(10) = 0 %**. Los dos qubits son aleatorios por separado pero siempre coinciden.
+
+### 12.4 Presentación 3D
+[`slides/quantum_3d.html`](slides/quantum_3d.html) es un recorrido 3D con scroll (Three.js) por un estudio criogénico: letras 3D animadas, el refrigerador de dilución, el piso de qubits y el chip, y al final la práctica con el código de Qiskit y la simulación de 1024 shots. Ábralo en un navegador con conexión a internet.
+
+## 13. Metodología: Kanban y Gitflow
+
+- **Kanban** en GitHub Projects (*SCZ-Architecture-Kanban*): columnas Backlog → Ready → In progress → Review → Done; cada historia se divide en tareas técnicas con responsable, rama y criterios de aceptación.
+- **Gitflow**: `main` (entregas), `develop` (integración) y ramas `feature/<apellido>/<tema>` por integrante; todo entra por Pull Request revisado, con commits semánticos (`feat:`, `fix:`, `docs:`, `test:`).
+
+## 14. Estructura del repositorio
+
+| Ruta | Contenido |
 |---|---|
-| `build/build.py` | workbook generator (sheets, layout, controls, `Config` constants module) |
-| `src/*.bas` | Basic modules, one per feature (Core, Cpu, Isa, Control, ControlWord, Animation, Memory, Mmu, Swap, CacheL1, CacheL2, Keyboard, Lcd, Assembler, Loader, Panel, ProgramWindow) |
-| `src/programs/*.asm` | catalog programs |
-| `src/data/` | ISA sheet, guide and team data |
-| `tests/` | regression tests and expected results |
-| `docs/` | delivery checklist |
-| `assets/` | logo |
-| `dist/` | generated workbook |
+| `dist/` | simulador listo para usar (`.ods`) |
+| `src/` | módulos de macros, programas `.asm` y datos |
+| `build/` · `tests/` | generación del libro y pruebas de regresión |
+| `quantum/` | `bell_state.py` y `requirements.txt` |
+| `slides/` | `quantum_3d.html`, presentación 3D de computación cuántica |
+| `docs/` | lista de verificación e imágenes del manual |
+| `assets/` | logotipos |
 
-Workflow: Gitflow with `main`, `develop` and personal `feature/<student>/<module>` branches, Pull Requests with review and semantic commits; tasks on the GitHub Projects Kanban board.
+## 15. Equipo
+
+| Integrante | Rol |
+|---|---|
+| **Josue Cartagena** ([@JosueCartagena](https://github.com/JosueCartagena)) | CPU, registros y ALU · ISA y ensamblador · unidad de control y micro-palabra · animación de buses · editor de programas · módulo cuántico (Qiskit y presentación 3D) |
+| **Jussel Avila** ([@JusselAvila](https://github.com/JusselAvila)) | Cachés L1/L2 · MMU, fallos de página y swap · teclado y LCD · documentación · pruebas · identidad visual |
+
+Proyecto de código abierto hecho como regalo a la comunidad académica · UCB «San Pablo» Santa Cruz · SIS-131 · II-2026.
