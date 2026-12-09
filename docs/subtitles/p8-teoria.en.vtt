@@ -1,0 +1,217 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.800 line:88%
+Now let's talk about what quantum computing
+
+2
+00:00:03.820 --> 00:00:07.720 line:88%
+is. To understand quantum computing you have to
+
+3
+00:00:07.740 --> 00:00:12.700 line:88%
+understand that this technology is usually built
+
+4
+00:00:12.720 --> 00:00:17.980 line:88%
+in a very small space where the temperature is very
+
+5
+00:00:18.000 --> 00:00:22.980 line:88%
+low. To begin with, quantum computing
+
+6
+00:00:23.000 --> 00:00:28.380 line:88%
+needs a lab where the cold reaches
+
+7
+00:00:28.400 --> 00:00:33.520 line:88%
+15 mK (millikelvin), colder than deep space,
+
+8
+00:00:33.540 --> 00:00:38.920 line:88%
+<c.fix>and this is because heat and noise destroy the state of the qubits.</c>
+
+9
+00:00:38.940 --> 00:00:42.040 line:88%
+That is why we do not want heat in this lab.
+
+10
+00:00:42.440 --> 00:00:45.440 line:88%
+Now, to go into a bit more detail,
+
+11
+00:00:45.840 --> 00:00:50.740 line:88%
+the basic unit of quantum computing is the qubit.
+
+12
+00:00:50.760 --> 00:00:52.280 line:88%
+What is a qubit?
+
+13
+00:00:52.300 --> 00:00:57.260 line:88%
+The qubit is where information is stored: it can be 0, 1
+
+14
+00:00:57.280 --> 00:01:01.720 line:88%
+or a combination of both, and its states are represented on the Bloch sphere,
+
+15
+00:01:01.740 --> 00:01:03.060 line:88%
+like an arrow that can point in any direction.
+
+16
+00:01:03.080 --> 00:01:07.800 line:88%
+Why do we want this Bloch sphere? Because
+
+17
+00:01:07.820 --> 00:01:11.000 line:88%
+there is something called superposition.
+
+18
+00:01:11.580 --> 00:01:15.680 line:88%
+Also, the chip has two kinds of qubits: data qubits
+
+19
+00:01:15.700 --> 00:01:18.130 line:88%
+and «watchers» (measurement qubits).
+
+20
+00:01:18.240 --> 00:01:21.660 line:88%
+The watchers would be these diamonds here, on the floor,
+
+21
+00:01:21.680 --> 00:01:26.900 line:88%
+and, as their name says, they watch the qubits
+
+22
+00:01:26.920 --> 00:01:28.420 line:88%
+around them.
+
+23
+00:01:28.900 --> 00:01:30.910 line:88%
+Why do they watch them?
+
+24
+00:01:31.040 --> 00:01:34.620 line:88%
+Because that way they compare the result of one
+
+25
+00:01:34.640 --> 00:01:38.720 line:88%
+qubit with another, to detect whether there was an error
+
+26
+00:01:38.740 --> 00:01:40.460 line:88%
+without destroying the information (error correction).
+
+27
+00:01:41.100 --> 00:01:45.400 line:88%
+Once superposition is understood, we have the
+
+28
+00:01:45.420 --> 00:01:49.400 line:88%
+<c.fix>gates: operations that rotate the qubit's state on the Bloch sphere.</c>
+
+29
+00:01:49.420 --> 00:01:53.900 line:88%
+<c.fix>X swaps 0 and 1, H creates superposition, Z and S change the phase.</c>
+
+30
+00:01:53.920 --> 00:01:55.360 line:88%
+<c.fix>They are not used to look for errors.</c>
+
+31
+00:01:55.380 --> 00:02:00.340 line:88%
+<c.fix>Entanglement is something else: two qubits become linked</c>
+
+32
+00:02:00.360 --> 00:02:03.920 line:88%
+<c.fix>(with H + CNOT) and, when measured, they always agree,</c>
+
+33
+00:02:03.940 --> 00:02:07.420 line:88%
+<c.fix>even if they are far apart. It does not depend on the watchers:</c>
+
+34
+00:02:07.440 --> 00:02:10.460 line:88%
+<c.fix>it is a quantum correlation between the two qubits.</c>
+
+35
+00:02:11.000 --> 00:02:15.160 line:88%
+Finally, we need to talk about the hardware: the hardware of a
+
+36
+00:02:15.180 --> 00:02:20.100 line:88%
+quantum computer has to be highly specialized, above all because of the
+
+37
+00:02:20.120 --> 00:02:25.120 line:88%
+<c.fix>temperature. This machine uses a superconducting chip (transmon);</c>
+
+38
+00:02:25.140 --> 00:02:30.000 line:88%
+<c.fix>for it to work the temperature must drop enormously. (Trapped ions are another technology.)</c>
+
+39
+00:02:30.480 --> 00:02:32.390 line:88%
+To understand it a bit,
+
+40
+00:02:32.640 --> 00:02:37.940 line:88%
+the refrigerator of this quantum computer starts
+
+41
+00:02:37.960 --> 00:02:43.140 line:88%
+<c.fix>at the top at 50 K and then drops to 4 K, which is −269 °C, and</c>
+
+42
+00:02:43.160 --> 00:02:48.580 line:88%
+keeps dropping to 0.8 K, then to 100 mK, then to 15
+
+43
+00:02:48.600 --> 00:02:51.500 line:88%
+mK, until it reaches the chip.
+
+44
+00:02:51.520 --> 00:02:56.600 line:88%
+<c.fix>At the chip, the cold prevents heat and noise</c>
+
+45
+00:02:56.620 --> 00:03:01.690 line:88%
+<c.fix>from disturbing the qubits; if they do, decoherence happens: the qubit loses its state.</c>
+
+46
+00:03:01.920 --> 00:03:07.260 line:88%
+So the qubit can be in 0, in 1 or
+
+47
+00:03:07.280 --> 00:03:12.040 line:88%
+<c.fix>in both at once (superposition). That is not due to speed or</c>
+
+48
+00:03:12.060 --> 00:03:17.320 line:88%
+<c.fix>temperature: it is a quantum property, and the cold only keeps it</c>
+
+49
+00:03:17.340 --> 00:03:19.300 line:88%
+<c.fix>from being lost.</c>
+
+50
+00:03:19.320 --> 00:03:24.220 line:88%
+That is why people say quantum things can be in several states
+
+51
+00:03:24.240 --> 00:03:25.080 line:88%
+at once.
+
+52
+00:03:25.100 --> 00:03:30.500 line:88%
+Now, to understand the hybrid architecture:
+
+53
+00:03:30.520 --> 00:03:34.840 line:88%
+<c.fix>the classical CPU (with Python and Qiskit) sends microwave pulses to the quantum chip</c>
+
+54
+00:03:34.860 --> 00:03:38.020 line:88%
+<c.fix>and then receives the measured results. We will see this in the hands-on part.</c>

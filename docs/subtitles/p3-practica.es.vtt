@@ -1,0 +1,277 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.660 line:88%
+Hola, soy Jussel, y hoy vamos a ver la caché en acción, con un bucle
+
+2
+00:00:04.680 --> 00:00:06.890 line:88%
+de cuatro vueltas que recorre datos en memoria.
+
+3
+00:00:06.920 --> 00:00:09.720 line:88%
+El simulador tiene una caché de instrucciones,
+
+4
+00:00:10.320 --> 00:00:15.790 line:88%
+L1I, una de datos, L1D, y una L2, que guarda las dos.
+
+5
+00:00:16.020 --> 00:00:17.980 line:88%
+Aquí podemos ver dónde están.
+
+6
+00:00:19.360 --> 00:00:24.060 line:88%
+Ahora hago Reset: las cachés tienen que estar vacías, así que
+
+7
+00:00:24.080 --> 00:00:26.940 line:88%
+pulsamos Reset y «Vaciar cachés».
+
+8
+00:00:28.600 --> 00:00:31.900 line:88%
+Los contadores están en cero. Empiezo a buscar la primera
+
+9
+00:00:31.920 --> 00:00:33.660 line:88%
+instrucción; a ver dónde está.
+
+10
+00:00:34.100 --> 00:00:38.060 line:88%
+Vamos por micro-paso. Igual que en los otros casos,
+
+11
+00:00:38.680 --> 00:00:42.140 line:88%
+el PC manda la dirección al MAR, etcétera.
+
+12
+00:00:42.160 --> 00:00:43.840 line:88%
+Y va a ir a buscarla.
+
+13
+00:00:43.860 --> 00:00:46.120 line:88%
+Como no hay nada,
+
+14
+00:00:46.740 --> 00:00:50.320 line:88%
+porque la RAM recién se inicializó, no hay nada
+
+15
+00:00:50.340 --> 00:00:54.240 line:88%
+dentro de la RAM, y por eso sale un page fault.
+
+16
+00:00:54.260 --> 00:00:55.760 line:88%
+Ahí es cuando,
+
+17
+00:00:56.180 --> 00:00:57.780 line:88%
+técnicamente, sale el MISS.
+
+18
+00:00:57.800 --> 00:00:59.000 line:88%
+Pero bueno,
+
+19
+00:00:59.020 --> 00:01:04.420 line:88%
+más que todo, aquí aparece el MISS en L1I y en L2, porque nunca
+
+20
+00:01:04.440 --> 00:01:06.080 line:88%
+se había usado esa dirección,
+
+21
+00:01:06.100 --> 00:01:08.040 line:88%
+así que el dato no está en ninguna caché.
+
+22
+00:01:08.060 --> 00:01:12.090 line:88%
+También hay un page fault, porque la RAM está vacía, como ya mencioné.
+
+23
+00:01:12.280 --> 00:01:14.020 line:88%
+Ahora vamos a T3.
+
+24
+00:01:14.040 --> 00:01:17.440 line:88%
+Ante un miss, el simulador no trae un solo byte: trae una línea completa
+
+25
+00:01:17.460 --> 00:01:22.780 line:88%
+de 8 bytes, por este camino: de la RAM a la
+
+26
+00:01:22.800 --> 00:01:28.140 line:88%
+L2 y de la L2 a la L1. Es lo más lento, y solo pasa esta
+
+27
+00:01:28.160 --> 00:01:29.420 line:88%
+vez.
+
+28
+00:01:29.440 --> 00:01:33.960 line:88%
+Ahora vamos a avanzar por «Instrucción», porque ya es un
+
+29
+00:01:33.980 --> 00:01:36.980 line:88%
+proceso bastante repetido.
+
+30
+00:01:38.320 --> 00:01:40.180 line:88%
+Avanzo por instrucciones.
+
+31
+00:01:40.200 --> 00:01:43.500 line:88%
+Los siguientes son hits en verde, porque ya viajaron en la misma
+
+32
+00:01:43.520 --> 00:01:45.890 line:88%
+línea; con los datos pasa igual.
+
+33
+00:01:45.980 --> 00:01:50.180 line:88%
+El primer dato falla, pero los tres siguientes están en la misma línea y son
+
+34
+00:01:50.200 --> 00:01:52.850 line:88%
+hits. Esto es la localidad espacial:
+
+35
+00:01:53.060 --> 00:01:55.780 line:88%
+un miss y tres aciertos gratis, básicamente.
+
+36
+00:01:56.460 --> 00:02:00.420 line:88%
+Ahora le damos a Run y esperamos un momento.
+
+37
+00:02:00.860 --> 00:02:03.800 line:88%
+Voy a correr el bucle, que en cada vuelta repite las mismas
+
+38
+00:02:03.820 --> 00:02:08.050 line:88%
+instrucciones y los mismos datos, así que casi todo se resuelve en la caché.
+
+39
+00:02:08.200 --> 00:02:10.480 line:88%
+Esta es la localidad temporal.
+
+40
+00:02:10.500 --> 00:02:12.000 line:88%
+Vamos a verlo en la caché.
+
+41
+00:02:12.480 --> 00:02:13.980 line:88%
+Ahí está.
+
+42
+00:02:14.400 --> 00:02:18.800 line:88%
+Aquí básicamente está la localidad temporal. Ahora miremos el hit
+
+43
+00:02:18.820 --> 00:02:22.600 line:88%
+rate, que es los aciertos divididos entre el total de accesos.
+
+44
+00:02:23.160 --> 00:02:25.800 line:88%
+La L1I tiene…
+
+45
+00:02:25.820 --> 00:02:27.940 line:88%
+cuando termine vamos a ver cuánto es.
+
+46
+00:02:31.200 --> 00:02:34.200 line:88%
+<c.fix>En este momento la L2 tiene 4 aciertos y 5 fallos,</c>
+
+47
+00:02:34.220 --> 00:02:39.040 line:88%
+<c.fix>así que su hit rate es 44 % (4 de 9).</c>
+
+48
+00:02:41.700 --> 00:02:43.200 line:88%
+Entonces,
+
+49
+00:02:44.180 --> 00:02:48.480 line:88%
+básicamente, la L2 tiene que llegar a…
+
+50
+00:02:48.500 --> 00:02:50.340 line:88%
+tiene que superar, digamos,
+
+51
+00:02:50.360 --> 00:02:51.520 line:88%
+los fallos:
+
+52
+00:02:51.540 --> 00:02:53.120 line:88%
+tiene que haber más aciertos que fallos.
+
+53
+00:02:53.640 --> 00:02:56.960 line:88%
+En resumen: un miss al principio y luego hits mientras los datos
+
+54
+00:02:56.980 --> 00:03:00.840 line:88%
+estén juntos. Y la caché de nivel 2 rescata
+
+55
+00:03:00.860 --> 00:03:03.480 line:88%
+lo que la primera expulsa.
+
+56
+00:03:04.480 --> 00:03:09.660 line:88%
+Ahora vamos a ver cómo termina, cómo va buscando…
+
+57
+00:03:09.680 --> 00:03:10.900 line:88%
+Miren:
+
+58
+00:03:10.920 --> 00:03:13.930 line:88%
+ya hay más hits que fallos.
+
+59
+00:03:14.120 --> 00:03:16.900 line:88%
+Ya podemos ver que está subiendo: 72 %,
+
+60
+00:03:21.460 --> 00:03:24.900 line:88%
+64 %… Y ya voy a…
+
+61
+00:03:32.280 --> 00:03:37.760 line:88%
+Como podemos ver, al inicio tuvo bastantes fallos, pero
+
+62
+00:03:37.780 --> 00:03:42.240 line:88%
+una vez que los datos ya están dentro de la caché,
+
+63
+00:03:42.260 --> 00:03:46.780 line:88%
+los aciertos van a subir. Vamos a ir avanzando.
+
+64
+00:03:47.800 --> 00:03:52.300 line:88%
+Con esto ya podemos decir que está bien: está en 77 %
+
+65
+00:03:52.320 --> 00:03:54.240 line:88%
+y va subiendo hacia 80 %.
+
+66
+00:03:54.260 --> 00:03:58.760 line:88%
+Aquí abajo podemos ver la memoria RAM física, cómo va
+
+67
+00:03:58.780 --> 00:04:02.470 line:88%
+iterando y buscando ahí dentro, poco a poco.
+
+68
+00:04:02.500 --> 00:04:04.040 line:88%
+Pero bueno, eso fue todo.
+
+69
+00:04:04.060 --> 00:04:05.560 line:88%
+Gracias.

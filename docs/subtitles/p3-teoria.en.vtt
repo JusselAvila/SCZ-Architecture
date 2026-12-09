@@ -1,0 +1,209 @@
+WEBVTT
+
+1
+00:00:00.680 --> 00:00:04.680 line:88%
+Hi, I'm Jussel, and in this video I'll explain what cache memory is and how
+
+2
+00:00:04.700 --> 00:00:05.820 line:88%
+it works.
+
+3
+00:00:05.840 --> 00:00:10.170 line:88%
+Here we can see that RAM is much slower than the CPU.
+
+4
+00:00:10.220 --> 00:00:14.670 line:88%
+If the CPU had to wait for RAM on every access,
+
+5
+00:00:14.840 --> 00:00:18.540 line:88%
+it would almost always be stalled; that's why cache memory exists.
+
+6
+00:00:18.560 --> 00:00:23.720 line:88%
+Look at this pyramid, for example: at the top are
+
+7
+00:00:23.740 --> 00:00:28.200 line:88%
+the registers, the smallest part but also the fastest.
+
+8
+00:00:28.800 --> 00:00:33.940 line:88%
+Next comes the cache, which keeps copies of what the CPU
+
+9
+00:00:33.960 --> 00:00:38.400 line:88%
+uses. Then we have RAM, which is larger but slower, and at the bottom the
+
+10
+00:00:38.420 --> 00:00:41.000 line:88%
+disk, which is huge but extremely slow.
+
+11
+00:00:41.520 --> 00:00:44.730 line:88%
+Cache works because programs have locality.
+
+12
+00:00:44.800 --> 00:00:48.140 line:88%
+Temporal locality says that if you used a piece of data recently, you
+
+13
+00:00:48.160 --> 00:00:49.700 line:88%
+are likely to use it again,
+
+14
+00:00:49.720 --> 00:00:54.280 line:88%
+as in a loop. And spatial locality says that if you used an address,
+
+15
+00:00:54.300 --> 00:00:58.550 line:88%
+you are likely to use nearby ones, as when you walk through an array.
+
+16
+00:00:58.740 --> 00:01:02.930 line:88%
+In this 32-byte memory, divided into 4 lines of 8,
+
+17
+00:01:03.100 --> 00:01:08.480 line:88%
+we have an 8-byte L1 cache, that is, one line, and a 32-byte L2 cache, that
+
+18
+00:01:08.500 --> 00:01:12.800 line:88%
+is, a full block. In the full simulator, L1 is split into one for
+
+19
+00:01:12.820 --> 00:01:17.960 line:88%
+instructions and one for data, so the CPU can fetch an
+
+20
+00:01:17.980 --> 00:01:20.040 line:88%
+instruction and read data at the same time.
+
+21
+00:01:20.060 --> 00:01:24.820 line:88%
+A loop will repeat addresses 00 to 05.
+
+22
+00:01:24.840 --> 00:01:26.260 line:88%
+Here we can see it.
+
+23
+00:01:26.280 --> 00:01:27.920 line:88%
+So, on the first access,
+
+24
+00:01:28.380 --> 00:01:29.880 line:88%
+there is the MISS in red,
+
+25
+00:01:30.360 --> 00:01:31.940 line:88%
+and here we can automate it.
+
+26
+00:01:32.940 --> 00:01:38.020 line:88%
+The first access is a miss in L1 and L2: the cache is empty,
+
+27
+00:01:38.040 --> 00:01:41.920 line:88%
+so a 32-byte block has to be brought from RAM, which is the
+
+28
+00:01:41.940 --> 00:01:47.580 line:88%
+slowest case. Now L1 holds line 0, here.
+
+29
+00:01:48.100 --> 00:01:50.790 line:88%
+And L2 holds the full block.
+
+30
+00:01:51.020 --> 00:01:54.880 line:88%
+Here we can see it is already doing this process
+
+31
+00:01:54.900 --> 00:01:56.400 line:88%
+automatically.
+
+32
+00:01:57.400 --> 00:02:01.200 line:88%
+The next access is now a hit, as we can see in
+
+33
+00:02:01.220 --> 00:02:04.740 line:88%
+green: the data was already in the cache because
+
+34
+00:02:04.760 --> 00:02:08.260 line:88%
+nearby addresses travelled together; that's spatial locality.
+
+35
+00:02:08.720 --> 00:02:12.120 line:88%
+Here we can see the hit rate, which is the percentage of
+
+36
+00:02:12.140 --> 00:02:16.240 line:88%
+hits: hits divided by all accesses, and it keeps rising.
+
+37
+00:02:16.680 --> 00:02:21.920 line:88%
+Here I let the loop run; every iteration
+
+38
+00:02:21.940 --> 00:02:23.680 line:88%
+repeats the same addresses,
+
+39
+00:02:23.700 --> 00:02:27.900 line:88%
+and they are all hits. That's temporal locality.
+
+40
+00:02:28.380 --> 00:02:31.730 line:88%
+The more the loop iterates, the higher the hit rate.
+
+41
+00:02:31.780 --> 00:02:36.700 line:88%
+Now, as we can see, we can force a jump to another line.
+
+42
+00:02:37.540 --> 00:02:38.900 line:88%
+There it is.
+
+43
+00:02:38.920 --> 00:02:40.420 line:88%
+Let's pause.
+
+44
+00:02:42.480 --> 00:02:45.380 line:88%
+Now there is a miss in L1 but a hit in L2.
+
+45
+00:02:45.400 --> 00:02:48.300 line:88%
+The line wasn't in L1, but it was in L2,
+
+46
+00:02:48.320 --> 00:02:52.140 line:88%
+so it is copied from there without going to RAM.
+
+47
+00:02:52.160 --> 00:02:55.940 line:88%
+It's slower than an L1 hit, but much faster than going to RAM.
+
+48
+00:02:56.660 --> 00:02:58.400 line:88%
+In short: one miss
+
+49
+00:02:58.420 --> 00:03:01.940 line:88%
+at the start and many hits afterwards. The cache takes advantage of programs
+
+50
+00:03:01.960 --> 00:03:03.800 line:88%
+repeating and using nearby data.
+
+51
+00:03:04.240 --> 00:03:09.340 line:88%
+In the next video we'll check it in the simulator.
+
+52
+00:03:09.360 --> 00:03:10.860 line:88%
+Thanks for watching this video.

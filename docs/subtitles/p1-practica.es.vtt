@@ -1,0 +1,205 @@
+WEBVTT
+
+1
+00:00:00.740 --> 00:00:04.140 line:88%
+Hola a todos. En el video anterior expliqué el modelo Von Neumann y
+
+2
+00:00:04.160 --> 00:00:05.140 line:88%
+el ciclo de instrucción.
+
+3
+00:00:05.160 --> 00:00:07.220 line:88%
+Ahora lo vamos a ver funcionando en el simulador.
+
+4
+00:00:07.920 --> 00:00:11.740 line:88%
+Haré un programa muy corto, que básicamente mueve el número 5 al
+
+5
+00:00:11.760 --> 00:00:14.180 line:88%
+registro AX, le suma 3 y se detiene.
+
+6
+00:00:14.200 --> 00:00:17.960 line:88%
+Primero lo cargamos, hacemos Reset, y lo vamos a ver
+
+7
+00:00:17.980 --> 00:00:22.820 line:88%
+por micro-paso. Como podemos ver, aquí se activan En_PC
+
+8
+00:00:22.840 --> 00:00:27.600 line:88%
+y Ld_MAR. Eso significa que el PC es el que está
+
+9
+00:00:27.620 --> 00:00:31.360 line:88%
+emitiendo un dato al bus, y el MAR es el que lo
+
+10
+00:00:31.380 --> 00:00:35.580 line:88%
+está recibiendo. Aquí lo podemos ver representado.
+
+11
+00:00:36.720 --> 00:00:40.020 line:88%
+Y aquí, a ver qué más…
+
+12
+00:00:41.140 --> 00:00:44.620 line:88%
+Aquí básicamente le está pasando su dirección; después esa dirección
+
+13
+00:00:44.640 --> 00:00:47.240 line:88%
+pasa por el bus de direcciones y se lee la memoria.
+
+14
+00:00:47.260 --> 00:00:50.820 line:88%
+Acá pasa algo importante, porque vamos a ver un page
+
+15
+00:00:50.840 --> 00:00:52.340 line:88%
+fault (fallo de página).
+
+16
+00:00:53.340 --> 00:00:57.780 line:88%
+Ocurre porque la RAM estaba vacía, entonces la
+
+17
+00:00:57.800 --> 00:01:01.400 line:88%
+página 0 no estaba presente, así que el simulador la trae del
+
+18
+00:01:01.420 --> 00:01:04.200 line:88%
+disco al marco 0 y actualiza la tabla.
+
+19
+00:01:04.220 --> 00:01:08.600 line:88%
+También se ve un miss de caché, porque esa dirección nunca se había usado.
+
+20
+00:01:09.900 --> 00:01:14.100 line:88%
+Es lo más lento que hay, pero solo ocurre la primera vez, así que
+
+21
+00:01:14.120 --> 00:01:18.680 line:88%
+no es mucho. Entonces el dato vuelve por el bus de datos
+
+22
+00:01:19.760 --> 00:01:21.260 line:88%
+hasta el MDR,
+
+23
+00:01:22.720 --> 00:01:26.480 line:88%
+y de ahí pasa al IR. Ahorita vamos a ver cómo pasa al IR.
+
+24
+00:01:27.620 --> 00:01:29.270 line:88%
+Ahí está.
+
+25
+00:01:29.380 --> 00:01:33.720 line:88%
+Pasa al IR, y el PC sube uno para apuntar al siguiente byte.
+
+26
+00:01:34.120 --> 00:01:39.400 line:88%
+<c.fix>El PC sube uno y apunta al siguiente byte: la</c>
+
+27
+00:01:39.420 --> 00:01:43.640 line:88%
+<c.fix>instrucción ocupa 2 bytes, así que la búsqueda se repite, ahora</c>
+
+28
+00:01:43.660 --> 00:01:46.740 line:88%
+<c.fix>con el segundo byte, que es un hit en la caché.</c>
+
+29
+00:01:50.440 --> 00:01:52.540 line:88%
+La cosa es que aquí,
+
+30
+00:01:53.840 --> 00:01:57.440 line:88%
+como el segundo byte está en la misma línea de caché,
+
+31
+00:01:57.460 --> 00:01:59.700 line:88%
+ahorita vamos a ver cómo se completa el IR.
+
+32
+00:02:01.860 --> 00:02:05.640 line:88%
+Ahora se va a hacer el decode y el execute del MOV.
+
+33
+00:02:06.200 --> 00:02:09.800 line:88%
+Ahora se está ejecutando la fase de decode:
+
+34
+00:02:09.820 --> 00:02:14.740 line:88%
+la unidad de control lee el opcode del IR y descubre qué
+
+35
+00:02:14.760 --> 00:02:19.020 line:88%
+instrucción es. Acá dice MOV.
+
+36
+00:02:20.100 --> 00:02:23.790 line:88%
+Aquí dice MOV; ahora le puedo dar a «Siguiente».
+
+37
+00:02:24.000 --> 00:02:25.650 line:88%
+Bueno,
+
+38
+00:02:25.840 --> 00:02:30.520 line:88%
+básicamente lee los opcodes de los comandos que le puse.
+
+39
+00:02:31.540 --> 00:02:33.880 line:88%
+Entonces AX recibe el inmediato:
+
+40
+00:02:33.900 --> 00:02:36.820 line:88%
+el 5, en la fase execute. A ver dónde está.
+
+41
+00:02:36.840 --> 00:02:41.780 line:88%
+Ahora le damos a «Siguiente» para verlo reflejado en AX.
+
+42
+00:02:44.060 --> 00:02:48.520 line:88%
+Ahí está: AX ahora tiene el 05.
+
+43
+00:02:49.260 --> 00:02:54.100 line:88%
+Luego vamos a ver cómo obtiene el 03 para
+
+44
+00:02:54.120 --> 00:02:55.280 line:88%
+sumarlo.
+
+45
+00:02:55.300 --> 00:03:00.120 line:88%
+Vamos a adelantar este proceso, que es el mismo de hace rato, pero la
+
+46
+00:03:00.140 --> 00:03:04.300 line:88%
+<c.fix>diferencia es que ahora la instrucción es ADD en lugar de MOV.</c>
+
+47
+00:03:05.400 --> 00:03:08.260 line:88%
+Aquí se ejecuta la suma.
+
+48
+00:03:08.280 --> 00:03:12.060 line:88%
+Ya podemos darle Play para que lo haga automáticamente y
+
+49
+00:03:12.080 --> 00:03:14.200 line:88%
+ver el resultado reflejado aquí en AX: 8.
+
+50
+00:03:15.280 --> 00:03:17.180 line:88%
+Y eso sería básicamente todo.
+
+51
+00:03:17.200 --> 00:03:18.700 line:88%
+Muchas gracias por su atención.

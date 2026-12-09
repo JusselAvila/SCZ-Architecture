@@ -1,0 +1,61 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.880 line:88%
+Now, back to this topic, here we have the ISA.
+
+2
+00:00:05.010 --> 00:00:10.580 line:88%
+The ISA is the set of all instructions used inside the program.
+
+3
+00:00:10.830 --> 00:00:15.090 line:88%
+Here we have several kinds of instructions, such as
+
+4
+00:00:15.110 --> 00:00:20.550 line:88%
+MOV; we have ADD, which adds, or SUB, which basically
+
+5
+00:00:20.570 --> 00:00:25.670 line:88%
+is a subtraction; and also
+
+6
+00:00:25.690 --> 00:00:31.010 line:88%
+we have INC or DEC, which
+
+7
+00:00:31.030 --> 00:00:36.030 line:88%
+add or subtract, but only 1.
+
+8
+00:00:36.590 --> 00:00:41.070 line:88%
+And that is the ISA: it is used to program inside
+
+9
+00:00:41.090 --> 00:00:45.240 line:88%
+the computer architecture simulator.
+
+10
+00:00:45.430 --> 00:00:50.070 line:88%
+And here we have an example of how these instructions
+
+11
+00:00:50.090 --> 00:00:54.770 line:88%
+<c.fix>are encoded in bytes. In our simulator every instruction takes 2 bytes</c>
+
+12
+00:00:54.790 --> 00:00:59.330 line:88%
+<c.fix>(not 4 as the slide says): the operation code (opcode)</c>
+
+13
+00:00:59.350 --> 00:01:01.040 line:88%
+<c.fix>and its operand.</c>
+
+14
+00:01:01.210 --> 00:01:04.590 line:88%
+The same with ADD, with DEC and with the other kinds of
+
+15
+00:01:04.610 --> 00:01:05.890 line:88%
+instructions.

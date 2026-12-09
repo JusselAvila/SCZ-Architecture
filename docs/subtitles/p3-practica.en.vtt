@@ -1,0 +1,277 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.660 line:88%
+Hi, I'm Jussel, and today we'll see the cache in action, with a loop
+
+2
+00:00:04.680 --> 00:00:06.890 line:88%
+of four iterations that walks through data in memory.
+
+3
+00:00:06.920 --> 00:00:09.720 line:88%
+The simulator has an instruction cache,
+
+4
+00:00:10.320 --> 00:00:15.790 line:88%
+L1I, a data cache, L1D, and an L2, which holds both.
+
+5
+00:00:16.020 --> 00:00:17.980 line:88%
+Here we can see where they are.
+
+6
+00:00:19.360 --> 00:00:24.060 line:88%
+Now I press Reset: the caches have to be empty, so
+
+7
+00:00:24.080 --> 00:00:26.940 line:88%
+we click Reset and «Flush caches».
+
+8
+00:00:28.600 --> 00:00:31.900 line:88%
+The counters are at zero. I start fetching the first
+
+9
+00:00:31.920 --> 00:00:33.660 line:88%
+instruction; let's see where it is.
+
+10
+00:00:34.100 --> 00:00:38.060 line:88%
+Let's go micro-step by micro-step. Just like in the other cases,
+
+11
+00:00:38.680 --> 00:00:42.140 line:88%
+the PC sends the address to the MAR, and so on.
+
+12
+00:00:42.160 --> 00:00:43.840 line:88%
+And it goes to fetch it.
+
+13
+00:00:43.860 --> 00:00:46.120 line:88%
+Since there's nothing there,
+
+14
+00:00:46.740 --> 00:00:50.320 line:88%
+because RAM was just initialized, there's nothing
+
+15
+00:00:50.340 --> 00:00:54.240 line:88%
+inside RAM, and that's why there is a page fault.
+
+16
+00:00:54.260 --> 00:00:55.760 line:88%
+That's when,
+
+17
+00:00:56.180 --> 00:00:57.780 line:88%
+technically, the MISS shows up.
+
+18
+00:00:57.800 --> 00:00:59.000 line:88%
+But anyway,
+
+19
+00:00:59.020 --> 00:01:04.420 line:88%
+mainly, here the MISS appears in L1I and in L2, because that
+
+20
+00:01:04.440 --> 00:01:06.080 line:88%
+address had never been used,
+
+21
+00:01:06.100 --> 00:01:08.040 line:88%
+so the data isn't in any cache.
+
+22
+00:01:08.060 --> 00:01:12.090 line:88%
+There is also a page fault, because RAM is empty, as I said.
+
+23
+00:01:12.280 --> 00:01:14.020 line:88%
+Now let's go to T3.
+
+24
+00:01:14.040 --> 00:01:17.440 line:88%
+On a miss, the simulator doesn't bring a single byte: it brings a whole
+
+25
+00:01:17.460 --> 00:01:22.780 line:88%
+8-byte line, along this path: from RAM to
+
+26
+00:01:22.800 --> 00:01:28.140 line:88%
+L2 and from L2 to L1. It's the slowest case, and it only happens this
+
+27
+00:01:28.160 --> 00:01:29.420 line:88%
+once.
+
+28
+00:01:29.440 --> 00:01:33.960 line:88%
+Now let's step with «Instruction», since it's already a
+
+29
+00:01:33.980 --> 00:01:36.980 line:88%
+pretty repetitive process.
+
+30
+00:01:38.320 --> 00:01:40.180 line:88%
+I step instruction by instruction.
+
+31
+00:01:40.200 --> 00:01:43.500 line:88%
+The next ones are hits in green, because they travelled in the same
+
+32
+00:01:43.520 --> 00:01:45.890 line:88%
+line; the same happens with the data.
+
+33
+00:01:45.980 --> 00:01:50.180 line:88%
+The first data access misses, but the next three are in the same line and are
+
+34
+00:01:50.200 --> 00:01:52.850 line:88%
+hits. That's spatial locality:
+
+35
+00:01:53.060 --> 00:01:55.780 line:88%
+one miss and three free hits, basically.
+
+36
+00:01:56.460 --> 00:02:00.420 line:88%
+Now we click Run and wait a moment.
+
+37
+00:02:00.860 --> 00:02:03.800 line:88%
+I'll run the loop, which repeats the same instructions and the same
+
+38
+00:02:03.820 --> 00:02:08.050 line:88%
+data on every iteration, so almost everything is served by the cache.
+
+39
+00:02:08.200 --> 00:02:10.480 line:88%
+That's temporal locality.
+
+40
+00:02:10.500 --> 00:02:12.000 line:88%
+Let's see it in the cache.
+
+41
+00:02:12.480 --> 00:02:13.980 line:88%
+There it is.
+
+42
+00:02:14.400 --> 00:02:18.800 line:88%
+Here it's basically temporal locality. Now let's look at the hit
+
+43
+00:02:18.820 --> 00:02:22.600 line:88%
+rate, which is hits divided by total accesses.
+
+44
+00:02:23.160 --> 00:02:25.800 line:88%
+The L1I has…
+
+45
+00:02:25.820 --> 00:02:27.940 line:88%
+when it finishes we'll see what it is.
+
+46
+00:02:31.200 --> 00:02:34.200 line:88%
+<c.fix>At this moment the L2 has 4 hits and 5 misses,</c>
+
+47
+00:02:34.220 --> 00:02:39.040 line:88%
+<c.fix>so its hit rate is 44% (4 out of 9).</c>
+
+48
+00:02:41.700 --> 00:02:43.200 line:88%
+So,
+
+49
+00:02:44.180 --> 00:02:48.480 line:88%
+basically, the L2 has to reach…
+
+50
+00:02:48.500 --> 00:02:50.340 line:88%
+it has to overcome, let's say,
+
+51
+00:02:50.360 --> 00:02:51.520 line:88%
+the misses:
+
+52
+00:02:51.540 --> 00:02:53.120 line:88%
+there have to be more hits than misses.
+
+53
+00:02:53.640 --> 00:02:56.960 line:88%
+In short: one miss at the start and then hits as long as the data
+
+54
+00:02:56.980 --> 00:03:00.840 line:88%
+is close together. And the level-2 cache rescues
+
+55
+00:03:00.860 --> 00:03:03.480 line:88%
+what the first one evicts.
+
+56
+00:03:04.480 --> 00:03:09.660 line:88%
+Now let's see how it ends, how it keeps fetching…
+
+57
+00:03:09.680 --> 00:03:10.900 line:88%
+Look:
+
+58
+00:03:10.920 --> 00:03:13.930 line:88%
+there are already more hits than misses.
+
+59
+00:03:14.120 --> 00:03:16.900 line:88%
+We can see it rising: 72%,
+
+60
+00:03:21.460 --> 00:03:24.900 line:88%
+64%… And now I'll…
+
+61
+00:03:32.280 --> 00:03:37.760 line:88%
+As we can see, at the start it had quite a few misses, but
+
+62
+00:03:37.780 --> 00:03:42.240 line:88%
+once the data is inside the cache,
+
+63
+00:03:42.260 --> 00:03:46.780 line:88%
+the hits go up. Let's keep going.
+
+64
+00:03:47.800 --> 00:03:52.300 line:88%
+With this we can say it works: it's at 77%
+
+65
+00:03:52.320 --> 00:03:54.240 line:88%
+and climbing towards 80%.
+
+66
+00:03:54.260 --> 00:03:58.760 line:88%
+Down here we can see physical RAM, how it
+
+67
+00:03:58.780 --> 00:04:02.470 line:88%
+iterates and searches inside it, little by little.
+
+68
+00:04:02.500 --> 00:04:04.040 line:88%
+Anyway, that was all.
+
+69
+00:04:04.060 --> 00:04:05.560 line:88%
+Thank you.

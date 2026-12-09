@@ -1,0 +1,301 @@
+WEBVTT
+
+1
+00:00:04.880 --> 00:00:06.200 line:88%
+Well,
+
+2
+00:00:06.220 --> 00:00:10.560 line:88%
+I'm Jussel, and today I'll explain how three people
+
+3
+00:00:10.580 --> 00:00:13.420 line:88%
+or more can work on the same project without stepping on each other.
+
+4
+00:00:13.920 --> 00:00:16.840 line:88%
+It's done with two tools that complement each other: Kanban, which
+
+5
+00:00:16.860 --> 00:00:19.730 line:88%
+organizes the work, and Gitflow, which organizes the code.
+
+6
+00:00:19.900 --> 00:00:21.500 line:88%
+Let's start with Kanban.
+
+7
+00:00:21.520 --> 00:00:24.520 line:88%
+It's a visual method born in Toyota's factories.
+
+8
+00:00:24.540 --> 00:00:28.160 line:88%
+The idea is simple: a board with columns showing what stage each
+
+9
+00:00:28.180 --> 00:00:32.380 line:88%
+task is in. Here we have To do, In progress and Done, and each card is a
+
+10
+00:00:32.400 --> 00:00:33.200 line:88%
+task.
+
+11
+00:00:33.220 --> 00:00:37.320 line:88%
+The first thing to understand is the WIP limit, Work
+
+12
+00:00:37.340 --> 00:00:40.740 line:88%
+In Progress: it's the maximum number of tasks that can be
+
+13
+00:00:40.760 --> 00:00:42.860 line:88%
+done at once. Here the limit is 3.
+
+14
+00:00:43.380 --> 00:00:48.020 line:88%
+Let's try it: we'll move three cards to
+
+15
+00:00:48.040 --> 00:00:49.460 line:88%
+In progress.
+
+16
+00:00:49.480 --> 00:00:51.620 line:88%
+Now I have three tasks under way.
+
+17
+00:00:51.640 --> 00:00:55.840 line:88%
+Notice that the counter is already at its limit.
+
+18
+00:00:55.860 --> 00:00:58.160 line:88%
+If I try to move another one now, it won't let me.
+
+19
+00:00:58.640 --> 00:01:02.080 line:88%
+I click a fourth one, and when I click the fourth one
+
+20
+00:01:02.100 --> 00:01:06.500 line:88%
+the column turns red, as we can see; the message says:
+
+21
+00:01:06.520 --> 00:01:08.740 line:88%
+before starting something new, finish something.
+
+22
+00:01:09.180 --> 00:01:12.480 line:88%
+You might think this is a restriction, but actually
+
+23
+00:01:12.500 --> 00:01:16.860 line:88%
+it's an advantage: if you do many things at once, often none of them
+
+24
+00:01:16.880 --> 00:01:21.160 line:88%
+move forward. If the team fills up with half-done tasks, the WIP limit forces
+
+25
+00:01:21.180 --> 00:01:23.020 line:88%
+you to finish before starting.
+
+26
+00:01:23.560 --> 00:01:27.980 line:88%
+The second idea is lead time: the days that pass from when someone requests a
+
+27
+00:01:28.000 --> 00:01:29.650 line:88%
+task until it's delivered.
+
+28
+00:01:29.680 --> 00:01:32.140 line:88%
+We can move one from In progress to Done.
+
+29
+00:01:32.800 --> 00:01:36.660 line:88%
+Here I finished a task and you can see its lead time on the card.
+
+30
+00:01:37.080 --> 00:01:40.720 line:88%
+At the top is the average of all finished tasks; if the average
+
+31
+00:01:40.740 --> 00:01:42.820 line:88%
+goes down, the team delivers faster.
+
+32
+00:01:42.840 --> 00:01:44.580 line:88%
+That's why it's the most important metric,
+
+33
+00:01:44.600 --> 00:01:48.680 line:88%
+the most important metric in Kanban.
+
+34
+00:01:48.700 --> 00:01:50.640 line:88%
+The third idea is continuous flow.
+
+35
+00:01:50.660 --> 00:01:53.090 line:88%
+In Kanban there are no closed sprints:
+
+36
+00:01:53.140 --> 00:01:55.490 line:88%
+when a slot frees up, the next task is taken.
+
+37
+00:01:55.700 --> 00:02:01.120 line:88%
+Here we can add a new task, and it starts when there is
+
+38
+00:02:01.140 --> 00:02:04.680 line:88%
+capacity. Work flows without overloading anyone.
+
+39
+00:02:05.420 --> 00:02:06.720 line:88%
+With that clear,
+
+40
+00:02:06.740 --> 00:02:08.240 line:88%
+let's go to Gitflow.
+
+41
+00:02:09.500 --> 00:02:14.000 line:88%
+Gitflow is a way of using branches in Git.
+
+42
+00:02:14.020 --> 00:02:15.340 line:88%
+It has three kinds of branches.
+
+43
+00:02:15.360 --> 00:02:18.950 line:88%
+The main branch is the stable version, the one delivered to the client.
+
+44
+00:02:18.980 --> 00:02:22.360 line:88%
+The develop branch is where everyone's work is integrated.
+
+45
+00:02:22.780 --> 00:02:24.640 line:88%
+And each task has its own feature branch.
+
+46
+00:02:24.660 --> 00:02:27.570 line:88%
+Nobody works directly on main.
+
+47
+00:02:27.720 --> 00:02:29.220 line:88%
+Here we click «Next».
+
+48
+00:02:33.460 --> 00:02:37.540 line:88%
+First I create my feature branch from develop.
+
+49
+00:02:37.560 --> 00:02:40.100 line:88%
+That way my work stays isolated and I don't step on anyone.
+
+50
+00:02:41.940 --> 00:02:44.380 line:88%
+Now I make the commits, and something matters here:
+
+51
+00:02:44.400 --> 00:02:47.190 line:88%
+semantic commits. Every message starts with a type.
+
+52
+00:02:47.220 --> 00:02:51.400 line:88%
+It can be feat, for feature, which is new functionality; fix, which is a
+
+53
+00:02:51.420 --> 00:02:53.700 line:88%
+correction; and docs, which is documentation.
+
+54
+00:02:54.380 --> 00:02:56.640 line:88%
+Here we have semantic commits:
+
+55
+00:02:57.800 --> 00:02:59.720 line:88%
+fix, docs, etc.
+
+56
+00:03:00.520 --> 00:03:04.780 line:88%
+Just by looking at this, anyone can tell what change
+
+57
+00:03:04.800 --> 00:03:06.120 line:88%
+was made.
+
+58
+00:03:06.140 --> 00:03:11.000 line:88%
+Now I click «Next», and when I finish I don't merge
+
+59
+00:03:11.020 --> 00:03:13.040 line:88%
+directly: I open a pull request.
+
+60
+00:03:13.060 --> 00:03:15.900 line:88%
+I ask the team to review my change before integrating it.
+
+61
+00:03:15.920 --> 00:03:19.400 line:88%
+I click «Next». This is the code review:
+
+62
+00:03:19.420 --> 00:03:23.600 line:88%
+another person reads my code, comments, asks for changes and, if it's fine,
+
+63
+00:03:23.620 --> 00:03:27.380 line:88%
+approves it. That way errors are caught before they reach everyone's branch.
+
+64
+00:03:28.200 --> 00:03:29.900 line:88%
+Here I click «Next».
+
+65
+00:03:30.500 --> 00:03:34.260 line:88%
+With the approval, I merge into develop and my branch is closed.
+
+66
+00:03:36.180 --> 00:03:40.100 line:88%
+And when develop is stable, it goes to main with a version
+
+67
+00:03:40.120 --> 00:03:43.030 line:88%
+tag. Main is always ready to deliver.
+
+68
+00:03:43.100 --> 00:03:45.740 line:88%
+To wrap up: the two tools are connected.
+
+69
+00:03:45.760 --> 00:03:49.440 line:88%
+A Kanban card corresponds to a feature branch.
+
+70
+00:03:50.820 --> 00:03:55.900 line:88%
+When I open the pull request, the card moves to
+
+71
+00:03:55.920 --> 00:04:01.220 line:88%
+Review. And when it's approved and
+
+72
+00:04:01.240 --> 00:04:04.650 line:88%
+merged, it moves to Done. The board shows what is being done,
+
+73
+00:04:04.740 --> 00:04:07.140 line:88%
+and the branches show how the code is integrated.
+
+74
+00:04:07.560 --> 00:04:10.820 line:88%
+In the next video we'll see it in practice with our real
+
+75
+00:04:10.840 --> 00:04:12.420 line:88%
+repository. Thanks for watching this video.

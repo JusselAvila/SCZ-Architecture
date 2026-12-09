@@ -1,0 +1,209 @@
+WEBVTT
+
+1
+00:00:00.680 --> 00:00:04.680 line:88%
+Hola, soy Jussel, y en este video voy a explicar qué es la memoria caché y cómo
+
+2
+00:00:04.700 --> 00:00:05.820 line:88%
+funciona.
+
+3
+00:00:05.840 --> 00:00:10.170 line:88%
+Aquí podemos ver que la memoria RAM es mucho más lenta que la CPU.
+
+4
+00:00:10.220 --> 00:00:14.670 line:88%
+Si la CPU esperara a la RAM en cada acceso,
+
+5
+00:00:14.840 --> 00:00:18.540 line:88%
+estaría casi siempre parada; para eso existe la memoria caché.
+
+6
+00:00:18.560 --> 00:00:23.720 line:88%
+Mira, por ejemplo, esta pirámide: en la parte de arriba están
+
+7
+00:00:23.740 --> 00:00:28.200 line:88%
+los registros, la parte más chiquita pero también la más rápida.
+
+8
+00:00:28.800 --> 00:00:33.940 line:88%
+Después sigue la caché, que guarda copias de lo que la CPU
+
+9
+00:00:33.960 --> 00:00:38.400 line:88%
+usa. Después tenemos la RAM, que es más grande pero más lenta, y abajo el
+
+10
+00:00:38.420 --> 00:00:41.000 line:88%
+disco, que es enorme pero lentísimo.
+
+11
+00:00:41.520 --> 00:00:44.730 line:88%
+La caché funciona porque los programas tienen localidad.
+
+12
+00:00:44.800 --> 00:00:48.140 line:88%
+La localidad temporal dice que si usaste un dato hace poco, es
+
+13
+00:00:48.160 --> 00:00:49.700 line:88%
+probable que lo vuelvas a usar,
+
+14
+00:00:49.720 --> 00:00:54.280 line:88%
+como en un bucle. Y la localidad espacial dice que si usaste una dirección,
+
+15
+00:00:54.300 --> 00:00:58.550 line:88%
+es probable que uses las cercanas, como cuando uno recorre un arreglo.
+
+16
+00:00:58.740 --> 00:01:02.930 line:88%
+En esta memoria de 32 bytes, que está dividida en 4 líneas de 8,
+
+17
+00:01:03.100 --> 00:01:08.480 line:88%
+tenemos caché L1 de 8 bytes, o sea, una línea, y caché L2 de 32 bytes, o
+
+18
+00:01:08.500 --> 00:01:12.800 line:88%
+sea, un bloque completo. En el simulador completo, la L1 se separa en una de
+
+19
+00:01:12.820 --> 00:01:17.960 line:88%
+instrucciones y otra de datos, para que la CPU pueda buscar una
+
+20
+00:01:17.980 --> 00:01:20.040 line:88%
+instrucción y leer un dato al mismo tiempo.
+
+21
+00:01:20.060 --> 00:01:24.820 line:88%
+Un bucle va a repetir las direcciones de 00 a 05.
+
+22
+00:01:24.840 --> 00:01:26.260 line:88%
+Aquí lo podemos ver.
+
+23
+00:01:26.280 --> 00:01:27.920 line:88%
+Entonces, en el primer acceso,
+
+24
+00:01:28.380 --> 00:01:29.880 line:88%
+ahí está el MISS en rojo,
+
+25
+00:01:30.360 --> 00:01:31.940 line:88%
+y aquí lo podemos automatizar.
+
+26
+00:01:32.940 --> 00:01:38.020 line:88%
+El primer acceso es un miss en L1 y en L2: la caché está vacía,
+
+27
+00:01:38.040 --> 00:01:41.920 line:88%
+así que hay que traer un bloque de 32 bytes desde la RAM, que es lo más
+
+28
+00:01:41.940 --> 00:01:47.580 line:88%
+lento. Ahora la L1 tiene cargada la línea 0, aquí.
+
+29
+00:01:48.100 --> 00:01:50.790 line:88%
+Y la L2 tiene el bloque completo.
+
+30
+00:01:51.020 --> 00:01:54.880 line:88%
+Aquí podemos ver que ya está haciendo este proceso de forma
+
+31
+00:01:54.900 --> 00:01:56.400 line:88%
+automática.
+
+32
+00:01:57.400 --> 00:02:01.200 line:88%
+El siguiente acceso ahora es un hit, como podemos ver en
+
+33
+00:02:01.220 --> 00:02:04.740 line:88%
+verde: el dato ya estaba en la caché porque las
+
+34
+00:02:04.760 --> 00:02:08.260 line:88%
+direcciones cercanas viajaron juntas; esa es la localidad espacial.
+
+35
+00:02:08.720 --> 00:02:12.120 line:88%
+Aquí podemos ver el hit rate, que es el porcentaje de
+
+36
+00:02:12.140 --> 00:02:16.240 line:88%
+aciertos: los hits divididos entre todos los accesos, y está subiendo.
+
+37
+00:02:16.680 --> 00:02:21.920 line:88%
+Aquí dejo correr el bucle; cada vuelta
+
+38
+00:02:21.940 --> 00:02:23.680 line:88%
+repite las mismas direcciones,
+
+39
+00:02:23.700 --> 00:02:27.900 line:88%
+y todas son hits. Esta es la localidad temporal.
+
+40
+00:02:28.380 --> 00:02:31.730 line:88%
+Cuantas más vueltas da el bucle, más sube el hit rate.
+
+41
+00:02:31.780 --> 00:02:36.700 line:88%
+Ahora, como podemos ver, podemos forzar un salto a otra línea.
+
+42
+00:02:37.540 --> 00:02:38.900 line:88%
+Ahí está.
+
+43
+00:02:38.920 --> 00:02:40.420 line:88%
+Vamos a pausar.
+
+44
+00:02:42.480 --> 00:02:45.380 line:88%
+Ahora hay un miss en L1, pero un hit en L2.
+
+45
+00:02:45.400 --> 00:02:48.300 line:88%
+La línea no estaba en L1, pero sí en L2,
+
+46
+00:02:48.320 --> 00:02:52.140 line:88%
+así que se copia desde ahí, sin ir a la RAM.
+
+47
+00:02:52.160 --> 00:02:55.940 line:88%
+Es más lento que un hit en L1, pero mucho más rápido que ir a la RAM.
+
+48
+00:02:56.660 --> 00:02:58.400 line:88%
+En resumen: un miss
+
+49
+00:02:58.420 --> 00:03:01.940 line:88%
+al principio y muchos hits después. La caché aprovecha que los programas
+
+50
+00:03:01.960 --> 00:03:03.800 line:88%
+repiten y usan datos cercanos.
+
+51
+00:03:04.240 --> 00:03:09.340 line:88%
+En el siguiente video lo vamos a comprobar en el simulador.
+
+52
+00:03:09.360 --> 00:03:10.860 line:88%
+Gracias por ver este video.

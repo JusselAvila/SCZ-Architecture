@@ -1,0 +1,161 @@
+WEBVTT
+
+1
+00:00:01.300 --> 00:00:05.260 line:88%
+Hola, soy Jussel, y en este video voy a explicar cómo funciona una CPU por
+
+2
+00:00:05.280 --> 00:00:08.600 line:88%
+dentro: sus registros y el ciclo que repite con cada instrucción.
+
+3
+00:00:09.780 --> 00:00:13.880 line:88%
+Casi todas las computadoras usan el modelo Von Neumann, que tiene tres partes:
+
+4
+00:00:13.900 --> 00:00:16.240 line:88%
+la CPU, la memoria y la entrada/salida.
+
+5
+00:00:19.100 --> 00:00:23.200 line:88%
+Lo importante es que hay una sola memoria que guarda las instrucciones y los
+
+6
+00:00:23.220 --> 00:00:27.380 line:88%
+datos. Y todo viaja por los buses, que son estos caminos por donde se mueven
+
+7
+00:00:27.400 --> 00:00:28.760 line:88%
+nuestros datos.
+
+8
+00:00:28.780 --> 00:00:33.380 line:88%
+Nuestra CPU es de 8 bits y ejecuta una instrucción a la vez.
+
+9
+00:00:33.400 --> 00:00:37.400 line:88%
+Dentro de la CPU hay registros: AX, BX, CX y DX.
+
+10
+00:00:38.260 --> 00:00:43.600 line:88%
+AX es el acumulador, donde se hacen las operaciones; BX es
+
+11
+00:00:43.620 --> 00:00:48.740 line:88%
+la base, que sirve para direccionar la memoria; CX es el
+
+12
+00:00:48.760 --> 00:00:51.760 line:88%
+contador de los bucles, y DX guarda los datos auxiliares.
+
+13
+00:00:52.200 --> 00:00:56.330 line:88%
+Estos otros, los de línea punteada, son de control.
+
+14
+00:00:56.540 --> 00:01:01.670 line:88%
+El PC guarda la dirección de la próxima instrucción.
+
+15
+00:01:01.760 --> 00:01:07.360 line:88%
+El IR guarda la instrucción que se está ejecutando.
+
+16
+00:01:07.380 --> 00:01:12.570 line:88%
+El MAR guarda la dirección que se manda a la memoria.
+
+17
+00:01:12.780 --> 00:01:15.620 line:88%
+Y el MDR guarda el dato que entra o sale de ella.
+
+18
+00:01:16.220 --> 00:01:19.800 line:88%
+Ahora vamos al ciclo: cada instrucción pasa por cuatro fases:
+
+19
+00:01:19.820 --> 00:01:22.650 line:88%
+Fetch, Decode, Execute y Store.
+
+20
+00:01:22.780 --> 00:01:26.880 line:88%
+Vamos a ver una suma: aquí hacemos la suma
+
+21
+00:01:26.900 --> 00:01:32.220 line:88%
+ADD AX, 3,
+
+22
+00:01:32.240 --> 00:01:35.740 line:88%
+con AX valiendo 5. Entonces pulsamos «Siguiente fase».
+
+23
+00:01:37.580 --> 00:01:40.820 line:88%
+Primero vemos el Fetch (búsqueda).
+
+24
+00:01:40.840 --> 00:01:46.180 line:88%
+El PC manda la dirección al MAR, la memoria responde y le da
+
+25
+00:01:46.200 --> 00:01:51.880 line:88%
+la instrucción al MDR. Luego pasa al IR y el PC sube de 00 a 01.
+
+26
+00:01:54.460 --> 00:01:57.200 line:88%
+Seguimos con «Siguiente fase», y aquí viene la fase de
+
+27
+00:01:57.220 --> 00:02:02.680 line:88%
+Decode: la unidad de control lee el IR y entiende cuál
+
+28
+00:02:02.700 --> 00:02:07.340 line:88%
+es la instrucción que se le está dando: la suma ADD con el acumulador
+
+29
+00:02:07.360 --> 00:02:08.860 line:88%
+y el número 3.
+
+30
+00:02:10.240 --> 00:02:15.700 line:88%
+En Execute, la ALU, que es la que hace los cálculos,
+
+31
+00:02:16.360 --> 00:02:19.120 line:88%
+calcula 5 más 3, que da 8.
+
+32
+00:02:19.140 --> 00:02:23.020 line:88%
+Y actualiza las banderas: el resultado no es 0, no hay acarreo y
+
+33
+00:02:23.040 --> 00:02:24.800 line:88%
+tampoco es negativo.
+
+34
+00:02:25.460 --> 00:02:29.880 line:88%
+<c.fix>Luego viene Store (almacenar), donde se guarda el</c>
+
+35
+00:02:29.900 --> 00:02:31.650 line:88%
+<c.fix>resultado, 8, en AX.</c>
+
+36
+00:02:31.780 --> 00:02:36.220 line:88%
+El ciclo termina y el PC apunta a la siguiente instrucción.
+
+37
+00:02:37.560 --> 00:02:42.920 line:88%
+Y aquí se repetiría nuevamente el ciclo; ese sería
+
+38
+00:02:42.940 --> 00:02:44.780 line:88%
+todo el proceso
+
+39
+00:02:45.380 --> 00:02:49.880 line:88%
+que tiene que seguir la CPU para poder hacer y guardar una suma
+
+40
+00:02:49.900 --> 00:02:52.620 line:88%
+sencilla. Muchas gracias por su atención, se despide Jussel.

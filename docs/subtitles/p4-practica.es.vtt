@@ -1,0 +1,93 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:04.630 line:88%
+Ahora continuamos con el programa de la memoria. Aquí, en este
+
+2
+00:00:04.650 --> 00:00:09.970 line:88%
+programa, podemos ver la memoria física
+
+3
+00:00:09.990 --> 00:00:13.150 line:88%
+y la memoria virtual; la memoria virtual es más
+
+4
+00:00:13.170 --> 00:00:17.590 line:88%
+grande, y aquí están los programas con sus instrucciones;
+
+5
+00:00:17.610 --> 00:00:20.570 line:88%
+estas instrucciones se van a mover a la memoria física (RAM).
+
+6
+00:00:20.590 --> 00:00:25.910 line:88%
+Volviendo a este ejemplo del programa, aquí
+
+7
+00:00:25.930 --> 00:00:30.810 line:88%
+tenemos la memoria física, que es lo mismo de acá.
+
+8
+00:00:30.830 --> 00:00:35.770 line:88%
+Lo que va a pasar en este programa es que, cuando vayamos
+
+9
+00:00:35.790 --> 00:00:40.350 line:88%
+a ejecutar, la memoria física se va llenando; y mientras se va
+
+10
+00:00:40.370 --> 00:00:41.350 line:88%
+llenando,
+
+11
+00:00:41.370 --> 00:00:46.210 line:88%
+<c.fix>ocurre un page fault cuando la página que se pide no está en la RAM física;</c>
+
+12
+00:00:46.230 --> 00:00:50.090 line:88%
+<c.fix>no ocurre porque la memoria se llene. Va a suceder varias veces, porque</c>
+
+13
+00:00:50.110 --> 00:00:53.830 line:88%
+<c.fix>este programa demuestra cómo los page faults</c>
+
+14
+00:00:53.850 --> 00:00:56.210 line:88%
+<c.fix>van trayendo las páginas a la memoria física.</c>
+
+15
+00:00:56.230 --> 00:00:59.350 line:88%
+Ahí ya está cargando las instrucciones.
+
+16
+00:00:59.810 --> 00:01:03.130 line:88%
+Aquí se puede ver que ya hubo dos page faults; ahí va otro,
+
+17
+00:01:03.150 --> 00:01:07.110 line:88%
+<c.fix>y como la RAM ya está llena, se saca una página (FIFO o LRU) para traer la nueva</c>
+
+18
+00:01:07.130 --> 00:01:10.290 line:88%
+y poder usar estas instrucciones para ejecutarse.
+
+19
+00:01:10.310 --> 00:01:14.830 line:88%
+Ahí se puede ver cómo poco a poco se va llenando; cada vez que
+
+20
+00:01:14.850 --> 00:01:20.150 line:88%
+<c.fix>se pide una página que no está en la RAM, ocurre un page fault para traer los</c>
+
+21
+00:01:20.170 --> 00:01:22.120 line:88%
+datos y cambiar así la página.
+
+22
+00:01:22.310 --> 00:01:25.210 line:88%
+Ahí sucede otro page fault, ya abajo de nuevo, y así
+
+23
+00:01:25.230 --> 00:01:27.490 line:88%
+sucesivamente va funcionando el programa.

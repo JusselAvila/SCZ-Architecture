@@ -1,0 +1,217 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.800 line:88%
+Ahora vamos a hablar sobre qué es la computación
+
+2
+00:00:03.820 --> 00:00:07.720 line:88%
+cuántica. Para entender la computación cuántica hay que
+
+3
+00:00:07.740 --> 00:00:12.700 line:88%
+entender que esta tecnología normalmente se hace
+
+4
+00:00:12.720 --> 00:00:17.980 line:88%
+en un espacio muy reducido y donde la temperatura es muy
+
+5
+00:00:18.000 --> 00:00:22.980 line:88%
+baja. Para empezar, la computación cuántica
+
+6
+00:00:23.000 --> 00:00:28.380 line:88%
+necesita un laboratorio donde el frío llegue a
+
+7
+00:00:28.400 --> 00:00:33.520 line:88%
+15 mK (milikelvin), que es más frío que el espacio profundo,
+
+8
+00:00:33.540 --> 00:00:38.920 line:88%
+<c.fix>y esto se hace porque el calor y el ruido destruyen el estado de los qubits.</c>
+
+9
+00:00:38.940 --> 00:00:42.040 line:88%
+Por eso no queremos calor en este laboratorio.
+
+10
+00:00:42.440 --> 00:00:45.440 line:88%
+Ahora, para entrar un poco más en detalle,
+
+11
+00:00:45.840 --> 00:00:50.740 line:88%
+lo básico de la computación cuántica es el qubit.
+
+12
+00:00:50.760 --> 00:00:52.280 line:88%
+¿Qué es el qubit?
+
+13
+00:00:52.300 --> 00:00:57.260 line:88%
+El qubit es donde se guarda la información: puede ser 0, 1
+
+14
+00:00:57.280 --> 00:01:01.720 line:88%
+o una combinación de ambos, y sus estados se representan en la esfera de Bloch,
+
+15
+00:01:01.740 --> 00:01:03.060 line:88%
+como una flecha que apunta en cualquier dirección.
+
+16
+00:01:03.080 --> 00:01:07.800 line:88%
+¿Para qué queremos esta esfera de Bloch? Porque
+
+17
+00:01:07.820 --> 00:01:11.000 line:88%
+existe algo llamado superposición.
+
+18
+00:01:11.580 --> 00:01:15.680 line:88%
+Además, en el chip hay dos tipos de qubits: los de datos
+
+19
+00:01:15.700 --> 00:01:18.130 line:88%
+y los «vigilantes» (qubits de medición).
+
+20
+00:01:18.240 --> 00:01:21.660 line:88%
+Los vigilantes serían estos rombos de aquí, en el piso,
+
+21
+00:01:21.680 --> 00:01:26.900 line:88%
+y, como su nombre indica, vigilan a los qubits que tienen
+
+22
+00:01:26.920 --> 00:01:28.420 line:88%
+alrededor.
+
+23
+00:01:28.900 --> 00:01:30.910 line:88%
+¿Por qué los vigilan?
+
+24
+00:01:31.040 --> 00:01:34.620 line:88%
+Porque así comparan el resultado de un
+
+25
+00:01:34.640 --> 00:01:38.720 line:88%
+qubit con otro, para detectar si hubo un error
+
+26
+00:01:38.740 --> 00:01:40.460 line:88%
+sin destruir la información (corrección de errores).
+
+27
+00:01:41.100 --> 00:01:45.400 line:88%
+Una vez entendida la superposición, vienen las
+
+28
+00:01:45.420 --> 00:01:49.400 line:88%
+<c.fix>compuertas: son operaciones que giran el estado del qubit en la esfera de Bloch.</c>
+
+29
+00:01:49.420 --> 00:01:53.900 line:88%
+<c.fix>X invierte 0 y 1, H crea la superposición, Z y S cambian la fase.</c>
+
+30
+00:01:53.920 --> 00:01:55.360 line:88%
+<c.fix>No sirven para buscar errores.</c>
+
+31
+00:01:55.380 --> 00:02:00.340 line:88%
+<c.fix>El entrelazamiento es otra cosa: dos qubits quedan ligados</c>
+
+32
+00:02:00.360 --> 00:02:03.920 line:88%
+<c.fix>(con H + CNOT) y, al medirlos, siempre coinciden,</c>
+
+33
+00:02:03.940 --> 00:02:07.420 line:88%
+<c.fix>aunque estén separados. No depende de los vigilantes:</c>
+
+34
+00:02:07.440 --> 00:02:10.460 line:88%
+<c.fix>es una correlación cuántica entre los dos qubits.</c>
+
+35
+00:02:11.000 --> 00:02:15.160 line:88%
+Por último, hay que hablar del hardware: el hardware de una
+
+36
+00:02:15.180 --> 00:02:20.100 line:88%
+computadora cuántica tiene que ser muy especializado, sobre todo por la
+
+37
+00:02:20.120 --> 00:02:25.120 line:88%
+<c.fix>temperatura. Esta máquina usa un chip superconductor (transmón);</c>
+
+38
+00:02:25.140 --> 00:02:30.000 line:88%
+<c.fix>para que funcione hay que bajar muchísimo la temperatura. (El ion atrapado es otra tecnología.)</c>
+
+39
+00:02:30.480 --> 00:02:32.390 line:88%
+Para entenderlo un poco,
+
+40
+00:02:32.640 --> 00:02:37.940 line:88%
+el refrigerador de esta computadora cuántica empieza
+
+41
+00:02:37.960 --> 00:02:43.140 line:88%
+<c.fix>arriba en 50 K y luego baja a 4 K, que son −269 °C, y</c>
+
+42
+00:02:43.160 --> 00:02:48.580 line:88%
+sigue bajando a 0,8 K, luego a 100 mK, luego a 15
+
+43
+00:02:48.600 --> 00:02:51.500 line:88%
+mK, hasta llegar a la parte del chip.
+
+44
+00:02:51.520 --> 00:02:56.600 line:88%
+<c.fix>En el chip, el frío evita que el calor y el ruido</c>
+
+45
+00:02:56.620 --> 00:03:01.690 line:88%
+<c.fix>alteren los qubits; si los alteran ocurre la decoherencia: el qubit pierde su estado.</c>
+
+46
+00:03:01.920 --> 00:03:07.260 line:88%
+Así, el qubit puede estar en 0, en 1 o
+
+47
+00:03:07.280 --> 00:03:12.040 line:88%
+<c.fix>en los dos a la vez (superposición). Eso no se debe a la rapidez ni a la</c>
+
+48
+00:03:12.060 --> 00:03:17.320 line:88%
+<c.fix>temperatura: es una propiedad cuántica, y el frío solo sirve para</c>
+
+49
+00:03:17.340 --> 00:03:19.300 line:88%
+<c.fix>que no se pierda.</c>
+
+50
+00:03:19.320 --> 00:03:24.220 line:88%
+Por eso se dice que lo cuántico puede estar en varios estados a
+
+51
+00:03:24.240 --> 00:03:25.080 line:88%
+la vez.
+
+52
+00:03:25.100 --> 00:03:30.500 line:88%
+Ahora, para entender la arquitectura híbrida:
+
+53
+00:03:30.520 --> 00:03:34.840 line:88%
+<c.fix>la CPU normal (con Python y Qiskit) envía pulsos de microondas al chip cuántico</c>
+
+54
+00:03:34.860 --> 00:03:38.020 line:88%
+<c.fix>y luego recibe los resultados medidos. Esto lo veremos en la parte práctica.</c>

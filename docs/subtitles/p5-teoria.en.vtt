@@ -1,0 +1,137 @@
+WEBVTT
+
+1
+00:00:01.680 --> 00:00:06.900 line:88%
+Hi, I'm Jussel, and today I'll explain how the CPU communicates with a keyboard and
+
+2
+00:00:06.920 --> 00:00:08.420 line:88%
+a screen.
+
+3
+00:00:08.440 --> 00:00:12.760 line:88%
+We use memory-mapped input/output: this means
+
+4
+00:00:12.780 --> 00:00:16.860 line:88%
+we reserve some memory addresses for the peripherals, and the CPU
+
+5
+00:00:16.880 --> 00:00:19.760 line:88%
+treats them as if they were normal memory locations.
+
+6
+00:00:19.780 --> 00:00:21.650 line:88%
+That way the same buses are used for everything.
+
+7
+00:00:21.880 --> 00:00:26.960 line:88%
+The keyboard has an 8-byte queue in RAM and connects to the bus through a
+
+8
+00:00:26.980 --> 00:00:31.940 line:88%
+tri-state buffer, with the En_KBD signal.
+
+9
+00:00:31.960 --> 00:00:36.500 line:88%
+The screen has an 8-byte video buffer, one byte per character, and it
+
+10
+00:00:36.520 --> 00:00:38.940 line:88%
+is loaded with the Ld_LCD signal.
+
+11
+00:00:40.660 --> 00:00:45.220 line:88%
+Here we can run a small simulation: let's see what happens if we type HOLA
+
+12
+00:00:45.240 --> 00:00:47.280 line:88%
+into the queue.
+
+13
+00:00:48.040 --> 00:00:51.720 line:88%
+Let's watch how the write pointer moves forward.
+
+14
+00:00:51.740 --> 00:00:55.320 line:88%
+The queue is circular: when it reaches the end,
+
+15
+00:00:55.780 --> 00:01:00.220 line:88%
+the pointer goes back to the start.
+
+16
+00:01:01.060 --> 00:01:04.700 line:88%
+Now let's run an OUT…
+
+17
+00:01:05.260 --> 00:01:10.440 line:88%
+well, an IN: we can see how this lights up.
+
+18
+00:01:10.960 --> 00:01:16.380 line:88%
+The keyboard puts the data on the bus and the CPU stores it in AX;
+
+19
+00:01:16.400 --> 00:01:18.820 line:88%
+here we can see how that happens.
+
+20
+00:01:19.720 --> 00:01:23.720 line:88%
+Now AX holds the H and the read pointer moves forward.
+
+21
+00:01:24.780 --> 00:01:30.040 line:88%
+Pressing OUT does the reverse path: Ld_LCD
+
+22
+00:01:30.060 --> 00:01:35.400 line:88%
+lights up, the value of AX travels over the bus,
+
+23
+00:01:35.420 --> 00:01:39.120 line:88%
+it is stored in the video buffer and the H appears in the first position of the
+
+24
+00:01:39.140 --> 00:01:40.140 line:88%
+screen.
+
+25
+00:01:40.160 --> 00:01:43.040 line:88%
+There it is, that's how it gets activated.
+
+26
+00:01:43.500 --> 00:01:48.300 line:88%
+A real program does this in a loop: IN to read a key,
+
+27
+00:01:48.320 --> 00:01:52.160 line:88%
+OUT to show it, and repeat until nothing is left.
+
+28
+00:01:52.740 --> 00:01:56.080 line:88%
+Let's watch the letters appear one by one:
+
+29
+00:01:56.100 --> 00:01:59.500 line:88%
+IN, OUT, and so on.
+
+30
+00:02:08.840 --> 00:02:13.820 line:88%
+AX ended up with the last value, which is the A.
+
+31
+00:02:14.320 --> 00:02:18.660 line:88%
+With these instructions, IN and OUT, the CPU reads from the keyboard and writes to the
+
+32
+00:02:18.680 --> 00:02:20.940 line:88%
+screen using only buses and memory.
+
+33
+00:02:21.380 --> 00:02:25.260 line:88%
+In the next video we'll do it live in the simulator. Thanks for
+
+34
+00:02:25.280 --> 00:02:26.780 line:88%
+watching this video.
